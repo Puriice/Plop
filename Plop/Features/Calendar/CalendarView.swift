@@ -12,7 +12,13 @@ struct CalendarView: View {
     @State private var viewModel = CalendarViewModel()
 
     var body: some View {
-        CalendarContentView(viewModel: viewModel)
+        NavigationStack {
+            CalendarContentView(viewModel: viewModel)
+            
+            .navigationDestination(for: Session.self) { session in
+                FeedbackView(session: session)
+            }
+        }
     }
 }
 
@@ -134,4 +140,5 @@ private struct CalendarContentView: View {
 #Preview {
     CalendarView()
         .modelContainer(Session.previewContainer())
+        .environment(AppRouter(timer: TimerService()))
 }
