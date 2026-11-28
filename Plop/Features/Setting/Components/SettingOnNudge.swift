@@ -23,7 +23,7 @@ struct SettingOnNudge: View {
                 Spacer()
                 HStack {
                     Button {
-                        nudge = max(5, nudge - 1)
+                        nudge = max(1, nudge - 1)
                     } label: {
                         Text("-")
                             .font(Theme.Fonts.stepperSymbol)
