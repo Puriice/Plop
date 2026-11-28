@@ -26,7 +26,7 @@ final class SettingViewModel {
             service.nudgeDuration
         }
         set {
-            service.nudgeDuration = newValue
+            service.nudgeDuration = min(NudgeDuration.maximum, max(NudgeDuration.minimum, newValue))
         }
     }
     

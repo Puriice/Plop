@@ -23,14 +23,16 @@ struct SettingOnNudge: View {
                 Spacer()
                 HStack {
                     Button {
-                        nudge = max(1, nudge - 1)
+                        nudge = nudge - 1
                     } label: {
                         Text("-")
                             .font(Theme.Fonts.stepperSymbol)
                     }
                     .buttonStyle(.plain)
+                    .contentShape(.rect)
                     .padding(.vertical, Theme.Spacing.tight)
                     .padding(.horizontal, Theme.Spacing.tilePadding)
+                    .disabled(nudge <= NudgeDuration.minimum)
                     Spacer()
                     Text(
                         "\(Duration.seconds(nudge * 60).formatted(.units( allowed: [.minutes], width: .condensedAbbreviated )))"
@@ -39,14 +41,16 @@ struct SettingOnNudge: View {
                     .fixedSize()
                     Spacer()
                     Button {
-                        nudge = min(30, nudge + 1)
+                        nudge = nudge + 1
                     } label: {
                         Text("+")
                             .font(Theme.Fonts.stepperSymbol)
                     }
                     .buttonStyle(.plain)
+                    .contentShape(.rect)
                     .padding(.vertical, Theme.Spacing.tight)
                     .padding(.horizontal, Theme.Spacing.tilePadding)
+                    .disabled(nudge >= NudgeDuration.maximum)
                 }
                 .containerRelativeFrame(.horizontal) { width, _ in
                     width / 2.5
