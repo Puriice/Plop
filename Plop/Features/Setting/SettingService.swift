@@ -146,10 +146,13 @@ final class SettingService {
             return
         }
         
+        
+        
         Task {
             let grant = await requestNotification()
             
             if grant {
+                guard isDailyCheckin else { return }
                 scheduleReminder()
             } else {
                 cancelReminder()
