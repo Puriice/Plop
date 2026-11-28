@@ -10,6 +10,7 @@ import SwiftUI
 struct SettingView: View {
     @State private var viewModel: SettingViewModel
     @Environment(AppRouter.self) private var router
+    @Environment(\.scenePhase) private var scenePhase
 
     init(service: SettingService) {
         viewModel =  SettingViewModel(service: service)
@@ -89,6 +90,13 @@ struct SettingView: View {
             }
             .padding(.bottom, Theme.Spacing.settingsBottom)
             .padding(.horizontal, Theme.Spacing.settingsH)
+        }
+        .onChange(of: scenePhase) { _, phase in
+            if phase == .active {
+                Task {
+                    await viewModel.refreshNotificationSettings()
+                }
+            }
         }
     }
 }

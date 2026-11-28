@@ -88,4 +88,7 @@ final class SettingViewModel {
         self.service = service
     }
     
+    func refreshNotificationSettings() async {
+        await service.refreshNotificationSettings()
+    }
 }
