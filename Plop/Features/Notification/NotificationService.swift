@@ -50,6 +50,7 @@ final class NotificationService {
         let content = UNMutableNotificationContent()
         content.title = title
         content.body = body
+        content.interruptionLevel = .active
         
         let trigger = UNTimeIntervalNotificationTrigger(timeInterval: seconds, repeats: repeats)
         let request = UNNotificationRequest(identifier: id, content: content, trigger: trigger)
