@@ -7,14 +7,16 @@
 
 import Foundation
 import SwiftData
+import UserNotifications
 
 @Observable
 final class TimerService {
+    private static let nudgeNotificationID = "notification.nudge"
+    
     private struct State: Codable {
         var startedAt: Date
         var pausedAt: Date?
         var totalPaused: TimeInterval = 0
-        var nudgeAt: Date?
     }
 
     private var state: State? {
@@ -23,15 +25,18 @@ final class TimerService {
 
     private let defaults: UserDefaults
     private let settings: SettingService
+    private let notifications: NotificationService
     private static let storageKey = "timer.state"
 
     init(
         defaults: UserDefaults = .standard,
-        settings: SettingService = SettingService()
+        settings: SettingService = SettingService(),
+        notifications: NotificationService = NotificationService()
     ) {
         self.defaults = defaults
         self.settings = settings
         self.state = Self.load(from: defaults)
+        self.notifications = notifications
     }
 
     var isRunning: Bool {
@@ -51,29 +56,16 @@ final class TimerService {
             Duration.seconds(settings.nudgeDuration * 60)
         }
     }
-
-    var nudgeAt: Date? {
-        state?.nudgeAt
+    
+    var remainingNudge: Duration {
+        nudgeDuration - Duration.seconds(elapsed())
     }
 
     func start(at now: Date = .now) {
         guard state == nil else { return }
 
+        scheduleNudge()
         state = State(startedAt: now)
-        startNudge(from: now)
-    }
-
-    func startNudge(from now: Date = .now) {
-        guard settings.isNudgeOn else { return }
-        guard var current = state else { return }
-
-        current.nudgeAt = Calendar.current.date(
-            byAdding: .minute,
-            value: abs(settings.nudgeDuration),
-            to: now
-        )
-
-        state = current
     }
 
 
@@ -85,9 +77,42 @@ final class TimerService {
 
         return max(0, total)
     }
+    
+
+    func scheduleNudge() {
+        guard settings.isNudgeOn else { return }
+        
+        let remaining = remainingNudge.timeInterval
+        
+        guard remaining > 0 else { return }
+
+        Task {
+            do {
+                try await notifications.scheduleNotificationIn(
+                    id: TimerService.nudgeNotificationID,
+                    seconds: remaining,
+                    title: "Time to wrap up?",
+                    body:
+                        "\(nudgeDuration.formatted(.units(allowed: [.minutes], width: .narrow))) had passed."
+                )
+            } catch let error as UNError where error.code == .notificationsNotAllowed {
+                settings.isNudgeOn = false
+            } catch {
+                print("Failed to schedule nudge:", error)
+            }
+        }
+    }
+    
+    func cancelNudge() {
+        notifications.cancelPendingNotification(ids: [
+            TimerService.nudgeNotificationID
+        ])
+    }
+    
 
     func pause(at now: Date = .now) {
         guard var current = state, current.pausedAt == nil else { return }
+        cancelNudge()
 
         current.pausedAt = now
         state = current
@@ -107,6 +132,7 @@ final class TimerService {
     }
 
     func reset() {
+        cancelNudge()
         state = nil
     }
 
@@ -115,6 +141,7 @@ final class TimerService {
             return
         }
 
+        scheduleNudge()
         current.totalPaused += now.timeIntervalSince(pausedAt)
         current.pausedAt = nil
         state = current

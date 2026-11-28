@@ -12,12 +12,15 @@ import SwiftData
 struct PlopApp: App {
     @State private var settings: SettingService
     @State private var timer: TimerService
+    @State private var notifications: NotificationService
     
     init() {
-        let settings = SettingService()
+        let notifications = NotificationService()
+        let settings = SettingService(notifications: notifications)
         
         self.settings = settings
-        timer = TimerService(settings: settings)
+        self.notifications = notifications
+        timer = TimerService(settings: settings, notifications: notifications)
     }
 
     var body: some Scene {
@@ -27,6 +30,7 @@ struct PlopApp: App {
                 RootTabView(timer: timer)
                     .environment(timer)
                     .environment(settings)
+                    .environment(notifications)
                     .tint(Color.purple)
                     .fontDesign(.rounded)
             }

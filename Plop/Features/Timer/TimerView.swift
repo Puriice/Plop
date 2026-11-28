@@ -5,38 +5,49 @@
 //  Created by Purinutt Amartayavis on 23/11/2569 BE.
 //
 
-import SwiftUI
 import Combine
+import SwiftUI
 
 struct TimerView: View {
     @State private var viewModel: TimerViewModel
     @State private var progress: Double = 0.5
     @State private var router: AppRouter
     @Environment(SettingService.self) private var settings: SettingService
-    
+
     init(timer: TimerService, router: AppRouter) {
         viewModel = TimerViewModel(service: timer, router: router)
         self.router = router
     }
-    
+
     var body: some View {
         let isPastNudge = viewModel.calculateRemainingNudge() <= .seconds(0)
-        let nudgeMessage = isPastNudge ? "Time to wrap up?" : "Gentle nudge in \(viewModel.willNudgeAt)"
+        let nudgeMessage =
+            isPastNudge
+            ? "Time to wrap up?" : "Gentle nudge in \(viewModel.willNudgeAt)"
         let hintMessage = viewModel.isReady ? nudgeMessage : "Nudge paused"
-        
+
         VStack(spacing: Theme.Spacing.screenH * 2) {
             Spacer()
             ZStack {
                 Circle()
-                    .stroke(Theme.Colors.ringTrack, lineWidth: Theme.Size.ringStroke)
+                    .stroke(
+                        Theme.Colors.ringTrack,
+                        lineWidth: Theme.Size.ringStroke
+                    )
                 Circle()
                     .trim(from: 0, to: max(min(viewModel.progress, 1), 0))
-                    .stroke(Theme.Colors.mintDeep, style: StrokeStyle(lineWidth: Theme.Size.ringStroke, lineCap: .round))
+                    .stroke(
+                        Theme.Colors.mintDeep,
+                        style: StrokeStyle(
+                            lineWidth: Theme.Size.ringStroke,
+                            lineCap: .round
+                        )
+                    )
                     .rotationEffect(.degrees(-90))
                     .animation(.linear(duration: 1), value: viewModel.progress)
-                VStack (spacing: Theme.Spacing.group) {
+                VStack(spacing: Theme.Spacing.group) {
                     Text(viewModel.clock).textStyle(.timerClock)
-                        Text("Started at \(viewModel.startedAt)")
+                    Text("Started at \(viewModel.startedAt)")
                 }
             }
             .frame(width: Theme.Size.timerRing)
@@ -50,7 +61,9 @@ struct TimerView: View {
                         .transition(.push(from: .bottom))
                         .frame(maxWidth: .infinity)
                 }
-                .containerRelativeFrame(.horizontal, alignment: .leading) { width, _ in
+                .containerRelativeFrame(.horizontal, alignment: .leading) {
+                    width,
+                    _ in
                     width / 2
                 }
                 .animation(.smooth, value: hintMessage)
@@ -60,7 +73,10 @@ struct TimerView: View {
             }
             Spacer()
             HStack {
-                Button(viewModel.pauseButtonText, systemImage: viewModel.pauseButtonIcon) {
+                Button(
+                    viewModel.pauseButtonText,
+                    systemImage: viewModel.pauseButtonIcon
+                ) {
                     viewModel.togglePause()
                 }
                 .buttonStyle(.plop(.outline))
@@ -102,12 +118,12 @@ struct TimerView: View {
 #Preview {
     let previewDefaults = UserDefaults.preview([SettingKey.nudgeDuration: 10])
     let settings = SettingService(defaults: previewDefaults)
-    
+
     let timer = TimerService(defaults: previewDefaults, settings: settings)
     timer.start()
-    
+
     return NavigationStack {
-            TimerView(timer: timer, router: AppRouter(timer: timer))
+        TimerView(timer: timer, router: AppRouter(timer: timer))
     }
     .environment(settings)
 }
