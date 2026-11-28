@@ -57,6 +57,20 @@ final class NotificationService {
         try await current.add(request)
     }
     
+    func scheduleNotificationAt(id: String, date: Date, repeats: Bool = false, title: String, body: String) async throws {
+        let content = UNMutableNotificationContent()
+        content.title = title
+        content.body = body
+        content.interruptionLevel = .passive
+        
+        let components = Calendar.current.dateComponents([.hour, .minute], from: date)
+        
+        let trigger = UNCalendarNotificationTrigger(dateMatching: components, repeats: repeats)
+        let request = UNNotificationRequest(identifier: id, content: content, trigger: trigger)
+        
+        try await current.add(request)
+    }
+    
     func cancelPendingNotification(ids: [String]) {
         current.removePendingNotificationRequests(withIdentifiers: ids)
     }

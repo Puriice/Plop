@@ -57,6 +57,15 @@ final class SettingViewModel {
         }
     }
     
+    var remindAt: Date {
+        get {
+            service.remindAt
+        }
+        set {
+            service.remindAt = newValue
+        }
+    }
+    
     var isFaceIDOn: Bool {
         get {
             service.isFaceIDOn

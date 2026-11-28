@@ -11,6 +11,7 @@ struct SettingKey {
     static let isTimerOnLockScreen = "isTimerOnLockScreen"
     static let isHapticOn = "isHapticOn"
     static let isDailyCheckinOn = "isDailyCheckinOn"
+    static let remindAt = "remindAt"
     static let isLockWithFaceID = "isLockWithFaceID"
     static let isCloudSync = "isCloudSync"
 }

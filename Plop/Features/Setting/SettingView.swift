@@ -50,8 +50,11 @@ struct SettingView: View {
                         "Daily check-in",
                         systemName: "calendar",
                         style: .yellow,
-                        isOn: $viewModel.isDailyCheckin
+                        isOn: $viewModel.isDailyCheckin.animation(.snappy)
                     )
+                    if viewModel.isDailyCheckin {
+                        SettingTimePicker(time: $viewModel.remindAt)
+                    }
                 }
                 SettingSection("Privacy & Data") {
                     SettingToggle(

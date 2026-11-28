@@ -10,6 +10,8 @@ import UIKit
 
 @Observable
 final class SettingService {
+    private static let remindAtNotificationID = "notification.remindAt"
+    
     private let defaults: UserDefaults
     private let notifications: NotificationService
     
@@ -43,6 +45,12 @@ final class SettingService {
         }
     }
     
+    var remindAt: Date {
+        didSet {
+            setRemindAt(remindAt)
+        }
+    }
+    
     var isFaceIDOn: Bool {
         didSet {
             defaults.set(isFaceIDOn, forKey: SettingKey.isLockWithFaceID)
@@ -58,15 +66,19 @@ final class SettingService {
     init(defaults: UserDefaults = .standard, notifications: NotificationService = NotificationService()) {
         self.defaults = defaults
         self.notifications = notifications
-        
+
         nudgeDuration = defaults.object(forKey: SettingKey.nudgeDuration) as? Int ?? 10
         isTimerOnLockScreen = defaults.bool(forKey: SettingKey.isTimerOnLockScreen)
         isHaptics = defaults.bool(forKey: SettingKey.isHapticOn)
         isFaceIDOn = defaults.bool(forKey: SettingKey.isLockWithFaceID)
         isCloudSyncOn = defaults.bool(forKey: SettingKey.isCloudSync)
+        
         isNudgeOn = defaults.bool(forKey: SettingKey.isNudgeOn)
         isDailyCheckin = defaults.bool(forKey: SettingKey.isDailyCheckinOn)
 
+        let minutes = defaults.object(forKey: SettingKey.remindAt) as? Int ?? 20 * 6
+        remindAt = Calendar.current.date(bySettingHour: minutes / 60, minute: minutes % 60, second: 0, of: .now) ?? .now
+        
         Task {
             guard await !notifications.isAuthorized() else { return }
             
@@ -113,6 +125,23 @@ final class SettingService {
         }
         
         defaults.set(isOn, forKey: SettingKey.isDailyCheckinOn)
+    }
+    
+    func setRemindAt(_ remindAt: Date) {
+        let components = Calendar.current.dateComponents([.hour, .minute], from: remindAt)
+        let minutes = (components.hour ?? 0) * 60 + (components.minute ?? 0)
+        
+        defaults.set(minutes, forKey: SettingKey.remindAt)
+        
+        Task {
+            do {
+                try await notifications.scheduleNotificationAt(id: SettingService.remindAtNotificationID, date: remindAt, repeats: true, title: "Quick check-in", body: "Nothing recorded today. That's fine, just checking.")
+            } catch let error as UNError where error.code == .notificationsNotAllowed {
+                isDailyCheckin = false
+            } catch {
+                print("Failed to schedule nudge:", error)
+            }
+        }
     }
     
     @MainActor
