@@ -2,6 +2,8 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
+	<key>NSUserNotificationsUsageDescription</key>
+	<string>Plop sends you gentle nudges during a session and an optional daily check-in reminder. Notifications are created on your device, and nothing is sent anywhere else.</string>
 	<key>UIBackgroundModes</key>
 	<array/>
 </dict>
