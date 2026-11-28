@@ -22,9 +22,10 @@ struct Card: View {
         VStack (alignment: .leading, spacing: Theme.Spacing.tight){
             Text(title).textStyle(.rowMeta)
             HStack (alignment: .bottom){
-                Text(value).textStyle(.largeTitle)
+                Text(value).textStyle(.durationHome)
                 if let unit {
-                    Text(unit).textStyle(.rowMeta).padding(.bottom, 6)
+                    Text(unit).textStyle(.rowMeta)
+                        .padding(.bottom, 4)
                 }
             }
         }

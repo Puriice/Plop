@@ -78,6 +78,7 @@ enum Theme {
         static let timerClock = make(68, .black, .largeTitle).monospacedDigit()
         static let durationHero = make(56, .black, .largeTitle)
             .monospacedDigit()
+        static let durationHome = make(28, .black, .largeTitle)
         static let statValue = make(28, .black, .title)  // stat tiles
         static let startLabel = make(22, .black, .title2)  // "Start"
         static let chartValue = make(22, .black, .title2).monospacedDigit()  // "11 min"
@@ -230,7 +231,7 @@ enum Theme {
 enum PlopTextStyle {
     case largeTitle, eyebrow, section, subheading, groupHeader
     case rowTitle, rowMeta, rowDuration, tileLabel, statValue, chartValue
-    case timerClock, durationHero, hint, link, axisLabel
+    case timerClock, durationHero, durationHome, hint, link, axisLabel
     case listHeader, settingTitle, settingValue, stepperValue, footerTitle
     case monthTitle, monthSummary, calendarDay, calendarToday, legend, durationPill
 
@@ -249,6 +250,7 @@ enum PlopTextStyle {
         case .chartValue: Theme.Fonts.chartValue
         case .timerClock: Theme.Fonts.timerClock
         case .durationHero: Theme.Fonts.durationHero
+        case .durationHome: Theme.Fonts.durationHome
         case .hint: Theme.Fonts.hint
         case .link: Theme.Fonts.link
         case .axisLabel: Theme.Fonts.axisLabel
