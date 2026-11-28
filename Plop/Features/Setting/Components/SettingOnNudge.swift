@@ -9,7 +9,6 @@ import SwiftUI
 
 struct SettingOnNudge: View {
     @Binding var nudge: Int
-    @State private var timer: Timer?
 
     init(nudge: Binding<Int>) {
         self._nudge = nudge
@@ -52,6 +51,7 @@ struct SettingOnNudge: View {
                     .padding(.horizontal, Theme.Spacing.tilePadding)
                     .disabled(nudge >= NudgeDuration.maximum)
                 }
+                .frame(height: Theme.Size.segmentHeight)
                 .containerRelativeFrame(.horizontal) { width, _ in
                     width / 2.5
                 }
