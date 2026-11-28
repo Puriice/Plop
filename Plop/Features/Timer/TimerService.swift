@@ -97,7 +97,7 @@ final class TimerService {
                     seconds: remaining,
                     title: "Time to wrap up?",
                     body:
-                        "You've been for \(nudgeDuration.formatted(.units(allowed: [.minutes], width: .wide))). Tap Done when you're ready."
+                        "You've been in there for \(nudgeDuration.formatted(.units(allowed: [.minutes], width: .wide))). Tap Done when you're ready."
                 )
             } catch let error as UNError where error.code == .notificationsNotAllowed {
                 settings.isNudgeOn = false
