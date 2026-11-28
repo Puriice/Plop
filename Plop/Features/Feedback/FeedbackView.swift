@@ -128,8 +128,9 @@ struct FeedbackView: View {
                 .contentMargins(0)
                 Spacer()
                 Button("Save session", role: .confirm) {
+                    viewModel.save()
                     if viewModel.draft {
-                        viewModel.save(context: context)
+                        viewModel.insert(context: context)
                         router.home()
                     } else {
                         dismiss()
@@ -166,7 +167,7 @@ struct FeedbackView: View {
     }
 }
 
-#Preview {
+#Preview("Edit") {
     let now = Date.now
 
     NavigationStack {
@@ -177,6 +178,22 @@ struct FeedbackView: View {
             )
         )
     }
-    .modelContainer(for: Session.self, inMemory: true)
     .environment(AppRouter(timer: TimerService()))
+}
+
+#Preview("Draft") {
+    let now = Date.now
+
+    NavigationStack {
+        FeedbackView(
+            session: Session(
+                startedAt: now.addingTimeInterval(-1600),
+                endedAt: now.addingTimeInterval(-1200),
+                draft: true
+            )
+        )
+    }
+    .modelContainer(Session.previewContainer())
+    .environment(AppRouter(timer: TimerService()))
+
 }

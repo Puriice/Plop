@@ -12,6 +12,9 @@ import SwiftData
 final class FeedbackViewModel {
     
     private var session: Session
+    private var feel: Feel
+    private var type: Bristol
+    
     
     var draft: Bool {
         session.draft 
@@ -29,39 +32,41 @@ final class FeedbackViewModel {
     }
     
     var bristolType: String {
-        session.bristolType.Description()
+        type.Description()
     }
     
-    var note: String {
-        get {
-            session.note
-        }
-        set {
-            session.note = newValue
-        }
-    }
+    var note: String
     
     init(session: Session) {
         self.session = session
+        self.feel = session.feel
+        self.type = session.bristolType
+        self.note = session.note
     }
     
     func isSelect(_ feel: Feel) -> Bool {
-        return feel == session.feel
+        return feel == self.feel
     }
     
     func setFeel(_ feel: Feel) {
-        session.feel = feel
+        self.feel = feel
     }
 
     func isSelect(_ type: Bristol) -> Bool {
-        return type == session.bristolType
+        return type == self.type
     }
     
     func setType(_ type: Bristol) {
-        session.bristolType = type
+        self.type = type
     }
     
-    func save(context: ModelContext) {
+    func save() {
+        session.bristolType = type
+        session.feel = feel
+        session.note = note
+    }
+    
+    func insert(context: ModelContext) {
         guard session.draft else { return }
         
         session.draft = false
