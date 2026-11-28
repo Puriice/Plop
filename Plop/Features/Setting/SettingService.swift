@@ -76,7 +76,7 @@ final class SettingService {
         isNudgeOn = defaults.bool(forKey: SettingKey.isNudgeOn)
         isDailyCheckin = defaults.bool(forKey: SettingKey.isDailyCheckinOn)
 
-        let minutes = defaults.object(forKey: SettingKey.remindAt) as? Int ?? 20 * 6
+        let minutes = defaults.object(forKey: SettingKey.remindAt) as? Int ?? 20 * 60
         remindAt = Calendar.current.date(bySettingHour: minutes / 60, minute: minutes % 60, second: 0, of: .now) ?? .now
         
         Task {
@@ -94,37 +94,68 @@ final class SettingService {
         }
     }
     
-    func requestNotification() {
-        Task {
-            do {
-                try await notifications.requestNotificationPermissions()
-            } catch NotificationError.permissionReject {
-                isNudgeOn = false
-            } catch NotificationError.permissionDenied {
-                await openNotificationSettings()
-                isNudgeOn = await notifications.isAuthorized()
-            } catch {
-                isNudgeOn = false
-            }
-            
-            return
+    func requestNotification() async -> Bool {
+        do {
+            try await notifications.requestNotificationPermissions()
+            return true
+        } catch NotificationError.permissionReject {
+            return false
+        } catch NotificationError.permissionDenied {
+            await openNotificationSettings()
+            return await notifications.isAuthorized()
+        } catch {
+            return false
         }
     }
     
     func setNudgeStatus(isOn: Bool) {
-        if isOn {
-            requestNotification()
-        }
-            
         defaults.set(isOn, forKey: SettingKey.isNudgeOn)
+        
+        guard isOn else { return }
+        
+        Task {
+            let isOn = await requestNotification()
+
+            guard !isOn else { return }
+            
+            self.isNudgeOn = false
+        }
+    }
+    
+    func scheduleReminder() {
+        Task {
+            do {
+                try await notifications.scheduleNotificationAt(id: SettingService.remindAtNotificationID, date: remindAt, repeats: true, title: "Quick check-in", body: "Nothing recorded today. That's fine, just checking.")
+            } catch let error as UNError where error.code == .notificationsNotAllowed {
+                isDailyCheckin = false
+            } catch {
+                print("Failed to schedule a reminder:", error)
+            }
+        }
+    }
+    
+    func cancelReminder() {
+        notifications.cancelPendingNotification(ids: [SettingService.remindAtNotificationID])
     }
     
     func setDailyLoginStatus(isOn: Bool) {
-        if isOn {
-            requestNotification()
+        defaults.set(isOn, forKey: SettingKey.isDailyCheckinOn)
+        
+        guard isOn else {
+            cancelReminder()
+            return
         }
         
-        defaults.set(isOn, forKey: SettingKey.isDailyCheckinOn)
+        Task {
+            let grant = await requestNotification()
+            
+            if grant {
+                scheduleReminder()
+            } else {
+                cancelReminder()
+                isDailyCheckin = false
+            }
+        }
     }
     
     func setRemindAt(_ remindAt: Date) {
@@ -133,15 +164,8 @@ final class SettingService {
         
         defaults.set(minutes, forKey: SettingKey.remindAt)
         
-        Task {
-            do {
-                try await notifications.scheduleNotificationAt(id: SettingService.remindAtNotificationID, date: remindAt, repeats: true, title: "Quick check-in", body: "Nothing recorded today. That's fine, just checking.")
-            } catch let error as UNError where error.code == .notificationsNotAllowed {
-                isDailyCheckin = false
-            } catch {
-                print("Failed to schedule nudge:", error)
-            }
-        }
+        guard isDailyCheckin else { return }
+        scheduleReminder()
     }
     
     @MainActor
