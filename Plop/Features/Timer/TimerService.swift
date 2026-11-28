@@ -38,6 +38,10 @@ final class TimerService {
         self.state = Self.load(from: defaults)
         self.notifications = notifications
     }
+    
+    var isNudgeOn: Bool {
+        settings.isNudgeOn
+    }
 
     var isRunning: Bool {
         state != nil

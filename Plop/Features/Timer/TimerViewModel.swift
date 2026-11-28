@@ -46,6 +46,8 @@ final class TimerViewModel {
     }
 
     var progress: Double {
+        guard service.isNudgeOn else { return 1 }
+        
         return (service.elapsed() / service.nudgeDuration.timeInterval)
     }
 
