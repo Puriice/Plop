@@ -125,6 +125,7 @@ struct FeedbackView: View {
                     )
                 }
                 .scrollContentBackground(.hidden)
+                .scrollDismissesKeyboard(.immediately)
                 .contentMargins(0)
                 Spacer()
                 Button("Save session", role: .confirm) {
