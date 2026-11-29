@@ -23,20 +23,20 @@ final class TimerService {
 
     private let defaults: UserDefaults
     private let settings: SettingService
-    private let notifications: NotificationService
+    private let notifications: NotificationManager
     private static let storageKey = "timer.state"
 
     init(
         defaults: UserDefaults = .standard,
         settings: SettingService = SettingService(),
-        notifications: NotificationService = NotificationService()
+        notifications: NotificationManager = NotificationService()
     ) {
         self.defaults = defaults
         self.settings = settings
         self.state = Self.load(from: defaults)
         self.notifications = notifications
     }
-    
+
     var isNudgeOn: Bool {
         settings.isNudgeOn
     }

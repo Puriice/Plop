@@ -8,7 +8,7 @@ import Foundation
 import UserNotifications
 
 @Observable
-final class NotificationService {
+final class NotificationService: NotificationManager {
     private static let nudgeNotificationID = "notification.nudge"
     private static let remindAtNotificationID = "notification.remindAt"
 

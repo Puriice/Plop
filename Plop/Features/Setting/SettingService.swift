@@ -15,7 +15,7 @@ final class SettingService {
     }
 
     private let defaults: UserDefaults
-    private let notifications: NotificationService
+    private let notifications: NotificationManager
 
     private var pendingSettingsReturn: (nudge: Bool, checkin: Bool) = (false, false)
 
@@ -72,7 +72,7 @@ final class SettingService {
 
     init(
         defaults: UserDefaults = .standard,
-        notifications: NotificationService = NotificationService()
+        notifications: NotificationManager = NotificationService()
     ) {
         self.defaults = defaults
         self.notifications = notifications
