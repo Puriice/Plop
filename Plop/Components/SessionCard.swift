@@ -28,7 +28,7 @@ struct SessionCard: View {
             VStack(alignment: .leading, spacing: 4) {
                 Text("\(session.startedAt.formatted(.dateTime.hour().minute())) - \(session.endedAt.formatted(.dateTime.hour().minute()))")
                     .textStyle(.rowTitle)
-                Text("\(session.feel) • \(session.bristolType.Description())")
+                Text(LocalizedStringResource("\(session.feel) • \(session.bristolType.Description())"))
                     .textStyle(.rowMeta)
                     .multilineTextAlignment(.leading)
             }
