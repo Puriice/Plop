@@ -121,7 +121,7 @@ private struct CalendarContentView: View {
                             Text(viewModel.dayTitle(selectedDate))
                                 .textStyle(.groupHeader)
                             Spacer()
-                            Text("\(selectedDateSessions.count) visits")
+                            Text("^[\(selectedDateSessions.count) visit](inflect: true)")
                                 .font(Theme.Fonts.insightTitle)
                                 .foregroundStyle(
                                     Theme.Colors.textSecondary

@@ -47,7 +47,7 @@ struct CalendarPicker: View {
                 VStack(spacing: Theme.Spacing.tight) {
                     Text(viewModel.monthTitle)
                         .textStyle(.rowTitle)
-                    Text("\(sessionsGroupByDay.count) days, \(sessions.count) visits, avg \(viewModel.average(sessions))")
+                    Text("^[\(sessionsGroupByDay.count) day](inflect: true), ^[\(sessions.count) visit](inflect: true), avg \(viewModel.average(sessions))")
                         .textStyle(.rowMeta)
                 }
                 Spacer()

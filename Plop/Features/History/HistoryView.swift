@@ -77,7 +77,7 @@ struct HistoryView: View {
                                         Text(viewModel.dayTitle(group.day))
                                             .textStyle(.groupHeader)
                                         Spacer()
-                                        Text("\(group.sessions.count) visits")
+                                        Text("^[\(group.sessions.count) visit](inflect: true)")
                                             .font(Theme.Fonts.insightTitle)
                                             .foregroundStyle(
                                                 Theme.Colors.textSecondary

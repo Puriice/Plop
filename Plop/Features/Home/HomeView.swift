@@ -71,7 +71,7 @@ struct HomeView: View {
                         .stroke(Color.clear, lineWidth: 0)
                 )
                 HStack(spacing: Theme.Spacing.tile) {
-                    Card("Today", String(today.count), unit: "Sessions")
+                    Card("Today", String(today.count), unit: today.count == 1 ? "Session" : "Sessions")
                     Card("Avg. Time", viewModel.averageSession(today))
                 }
                 HStack {
