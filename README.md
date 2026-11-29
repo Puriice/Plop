@@ -1,0 +1,47 @@
+# Plop
+
+A small, private iOS app for timing and logging bathroom visits.
+
+<p align="center">
+  <img src="docs/home.png" alt="Home" width="160">
+  <img src="docs/timer.png" alt="Timer" width="160">
+  <img src="docs/checkin.png" alt="Check-in" width="160">
+  <img src="docs/calendar.png" alt="Calendar" width="160">
+  <img src="docs/history.png" alt="History" width="160">
+</p>
+
+## Features
+
+- **One-tap timer**: start a session from the home screen, with pause/resume and a Lock Screen timer.
+- **Quick check-in**: after each session, record how it went (Easy / Okay / Tough), the Bristol stool type and an optional note.
+- **Calendar**: see visits per day at a glance, shaded by how many there were.
+- **History**: browse past sessions grouped by day, with counts and average duration.
+- **Gentle nudges**: an optional reminder if a session runs long (3–30 minutes).
+- **Daily check-in reminder**: an optional notification at a time you pick.
+- **Haptics and Face ID lock** settings.
+
+All data stays on your device. Sessions are stored with SwiftData, and notifications are scheduled locally, so nothing is sent anywhere.
+
+## Requirements
+
+- Xcode 26 or later
+- iOS 26.5 or later
+
+## Getting started
+
+1. Clone the repo and open `Plop.xcodeproj`.
+2. Select the **plop** scheme and an iPhone simulator or device.
+3. Build and run (⌘R).
+
+## Project structure
+
+```
+Plop/
+├── App/          # App entry point, tab view, router
+├── Components/   # Reusable views (cards, chips, session cards)
+├── Constant/     # Tab names, setting keys, nudge limits
+├── Design/       # Theme (colors, spacing, fonts) and button styles
+├── Extensions/   # Helpers and preview data
+├── Features/     # Home, Timer, Feedback, Calendar, History, Setting, Notification
+└── Models/       # Session (SwiftData), Bristol, Feel
+```
