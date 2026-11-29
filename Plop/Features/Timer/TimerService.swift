@@ -11,8 +11,6 @@ import UserNotifications
 
 @Observable
 final class TimerService {
-    private static let nudgeNotificationID = "notification.nudge"
-    
     private struct State: Codable {
         var startedAt: Date
         var pausedAt: Date?
@@ -92,13 +90,7 @@ final class TimerService {
 
         Task {
             do {
-                try await notifications.scheduleNotificationIn(
-                    id: TimerService.nudgeNotificationID,
-                    seconds: remaining,
-                    title: "Time to wrap up?",
-                    body:
-                        "You've been in there for \(nudgeDuration.formatted(.units(allowed: [.minutes], width: .wide))). Tap Done when you're ready."
-                )
+                try await notifications.scheduleNudge(in:                      remaining, nudgeDuration: nudgeDuration)
             } catch let error as UNError where error.code == .notificationsNotAllowed {
                 settings.isNudgeOn = false
             } catch {
@@ -108,9 +100,7 @@ final class TimerService {
     }
     
     func cancelNudge() {
-        notifications.cancelPendingNotification(ids: [
-            TimerService.nudgeNotificationID
-        ])
+        notifications.cancelNudge()
     }
     
 

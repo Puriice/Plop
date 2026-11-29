@@ -10,8 +10,6 @@ import UIKit
 
 @Observable
 final class SettingService {
-    private static let remindAtNotificationID = "notification.remindAt"
-    
     private enum RequestSource {
         case nudge, checkin
     }
@@ -166,13 +164,7 @@ final class SettingService {
     func scheduleReminder() {
         Task {
             do {
-                try await notifications.scheduleNotificationAt(
-                    id: SettingService.remindAtNotificationID,
-                    date: remindAt,
-                    repeats: true,
-                    title: "Quick check-in",
-                    body: "Nothing recorded today. That's fine, just checking."
-                )
+                try await notifications.scheduleReminder(remindAt: remindAt)
             } catch let error as UNError
                 where error.code == .notificationsNotAllowed
             {
@@ -184,9 +176,7 @@ final class SettingService {
     }
 
     func cancelReminder() {
-        notifications.cancelPendingNotification(ids: [
-            SettingService.remindAtNotificationID
-        ])
+        notifications.cancelReminder()
     }
 
     func setDailyLoginStatus(isOn: Bool) {
