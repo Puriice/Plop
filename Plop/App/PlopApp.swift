@@ -31,7 +31,7 @@ struct PlopApp: App {
                     .environment(timer)
                     .environment(settings)
                     .environment(notifications)
-                    .tint(Color.purple)
+                    .tint(Theme.Colors.mintDeep)
                     .fontDesign(.rounded)
             }
         }
