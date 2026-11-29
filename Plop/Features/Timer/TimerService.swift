@@ -52,13 +52,11 @@ final class TimerService {
     var startedAt: Date? {
         state?.startedAt
     }
-    
+
     var nudgeDuration: Duration {
-        get {
-            Duration.seconds(settings.nudgeDuration * 60)
-        }
+        Duration.seconds(settings.nudgeDuration * 60)
     }
-    
+
     var remainingNudge: Duration {
         nudgeDuration - Duration.seconds(elapsed())
     }
@@ -70,7 +68,6 @@ final class TimerService {
         state = State(startedAt: now)
     }
 
-
     func elapsed(at now: Date = .now) -> TimeInterval {
         guard let state else { return 0 }
 
@@ -79,30 +76,33 @@ final class TimerService {
 
         return max(0, total)
     }
-    
 
     func scheduleNudge() {
         guard settings.isNudgeOn else { return }
-        
+
         let remaining = remainingNudge.timeInterval
-        
+
         guard remaining > 0 else { return }
 
         Task {
             do {
-                try await notifications.scheduleNudge(in:                      remaining, nudgeDuration: nudgeDuration)
-            } catch let error as UNError where error.code == .notificationsNotAllowed {
+                try await notifications.scheduleNudge(
+                    in: remaining,
+                    nudgeDuration: nudgeDuration
+                )
+            } catch let error as UNError
+                where error.code == .notificationsNotAllowed
+            {
                 settings.isNudgeOn = false
             } catch {
                 print("Failed to schedule nudge:", error)
             }
         }
     }
-    
+
     func cancelNudge() {
         notifications.cancelNudge()
     }
-    
 
     func pause(at now: Date = .now) {
         guard var current = state, current.pausedAt == nil else { return }
