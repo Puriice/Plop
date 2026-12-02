@@ -25,15 +25,12 @@ struct PlopApp: App {
 
     var body: some Scene {
         WindowGroup {
-            ZStack {
-                Theme.Colors.background.ignoresSafeArea()
-                RootTabView(timer: timer)
-                    .environment(timer)
-                    .environment(settings)
-                    .environment(notifications)
-                    .tint(Theme.Colors.mintDeep)
-                    .fontDesign(.rounded)
-            }
+            RootTabView()
+                .environment(timer)
+                .environment(settings)
+                .environment(notifications)
+                .tint(Theme.Colors.mintDeep)
+                .fontDesign(.rounded)
         }
         .modelContainer(for: Session.self)
     }

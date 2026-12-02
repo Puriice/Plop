@@ -9,6 +9,16 @@ import SwiftUI
 import SwiftData
 
 struct RootTabView: View {
+    @Environment(TimerService.self) private var timer
+    
+    var body: some View {
+        ProtectedView {
+            ContentView(timer: timer)
+        }
+    }
+}
+
+struct ContentView: View {
     @State private var router: AppRouter
     @Environment(TimerService.self) private var timer
     @Environment(SettingService.self) private var settings
@@ -44,7 +54,6 @@ struct RootTabView: View {
                     .navigationDestination(item: $router.draft) { draft in
                         FeedbackView(session: draft)
                     }
-                    .containerBackground(Theme.Colors.background, for: .navigation)
             }
         }
         .task {
@@ -58,7 +67,7 @@ struct RootTabView: View {
 
 #Preview {
     let timer = TimerService()
-    RootTabView(timer: timer)
+    RootTabView()
         .environment(timer)
         .environment(SettingService())
         .modelContainer(Session.previewContainer())

@@ -83,12 +83,25 @@ final class SettingViewModel {
             service.isCloudSyncOn = newValue
         }
     }
+    
+    var faceIDIssue: FaceIDIssue? {
+        service.faceIDIssue
+    }
+    
+    var isShowingFaceIDIssue: Bool {
+        get { service.faceIDIssue != nil }
+        set { if !newValue { service.dismissFaceIDIssue() } }
+    }
 
     init(service: SettingService) {
         self.service = service
     }
     
     func refreshNotificationSettings() async {
-        await service.refreshNotificationSettings()
+        await service.refreshSettings()
+    }
+    
+    func openFaceIDSettings() async {
+        await service.openFaceIDSettings()
     }
 }

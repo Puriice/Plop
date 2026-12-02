@@ -99,12 +99,32 @@ struct SettingView: View {
                 }
             }
         }
+        .alert(
+            viewModel.faceIDIssue?.title ?? "",
+            isPresented: $viewModel.isShowingFaceIDIssue,
+            presenting: viewModel.faceIDIssue
+        ) { issue in
+            if issue == .denied {
+                Button("Open Settings") {
+                    Task { await viewModel.openFaceIDSettings() }
+                }
+                Button("Cancel", role: .cancel) {}
+            } else {
+                Button("OK", role: .cancel) {}
+            }
+        } message: { issue in
+            Text(issue.message)
+        }
     }
 }
 
 #Preview {
     NavigationStack {
-        SettingView(service: SettingService(defaults: .preview([SettingKey.isNudgeOn: true])))
+        SettingView(
+            service: SettingService(
+                defaults: .preview([SettingKey.isNudgeOn: true])
+            )
+        )
     }
     .environment(AppRouter(timer: TimerService(defaults: .preview())))
 }

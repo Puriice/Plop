@@ -250,7 +250,7 @@ final class SettingServiceTests {
     @Test func refreshNotificationSettings_withoutPendingReturn_changesNothing() async {
         let settings = makeSUT()
 
-        await settings.refreshNotificationSettings()
+        await settings.refreshSettings()
 
         #expect(settings.isNudgeOn == false)
         #expect(settings.isDailyCheckin == false)

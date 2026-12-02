@@ -5,6 +5,7 @@
 //  Created by Purinutt Amartayavis on 25/11/2569 BE.
 //
 import Foundation
+import LocalAuthentication
 import SwiftData
 import UIKit
 
@@ -17,7 +18,10 @@ final class SettingService {
     private let defaults: UserDefaults
     private let notifications: NotificationManager
 
-    private var pendingSettingsReturn: (nudge: Bool, checkin: Bool) = (false, false)
+    private var pendingSettingsReturn:
+        (nudge: Bool, checkin: Bool, faceID: Bool) = (
+            false, false, false
+        )
 
     var isNudgeOn: Bool {
         didSet {
@@ -60,7 +64,7 @@ final class SettingService {
 
     var isFaceIDOn: Bool {
         didSet {
-            defaults.set(isFaceIDOn, forKey: SettingKey.isLockWithFaceID)
+            setFaceID(isOn: isFaceIDOn)
         }
     }
 
@@ -69,6 +73,8 @@ final class SettingService {
             defaults.set(isCloudSyncOn, forKey: SettingKey.isCloudSync)
         }
     }
+
+    private(set) var faceIDIssue: FaceIDIssue?
 
     init(
         defaults: UserDefaults = .standard,
@@ -114,16 +120,36 @@ final class SettingService {
         }
     }
 
-    func refreshNotificationSettings() async {
-        guard pendingSettingsReturn.nudge || pendingSettingsReturn.checkin else { return }
-        
+    func refreshSettings() async {
         defer {
-            pendingSettingsReturn = (false, false)
+            pendingSettingsReturn = (false, false, false)
         }
-        
+
+        refreshFaceIDSettings()
+
+        await refreshNotificationSettings()
+    }
+
+    func refreshNotificationSettings() async {
+        guard pendingSettingsReturn.nudge || pendingSettingsReturn.checkin
+        else { return }
+
         guard await notifications.isAuthorized() else { return }
+
         if pendingSettingsReturn.nudge { isNudgeOn = true }
         if pendingSettingsReturn.checkin { isDailyCheckin = true }
+    }
+
+    func refreshFaceIDSettings() {
+        guard pendingSettingsReturn.faceID else { return }
+
+        let context = LAContext()
+        if context.canEvaluatePolicy(
+            .deviceOwnerAuthenticationWithBiometrics,
+            error: nil
+        ) {
+            isFaceIDOn = true
+        }
     }
 
     private func requestNotification(from: RequestSource) async -> Bool {
@@ -139,7 +165,7 @@ final class SettingService {
             case .checkin:
                 pendingSettingsReturn.checkin = true
             }
-            
+
             await openNotificationSettings()
             return await notifications.isAuthorized()
         } catch {
@@ -221,5 +247,75 @@ final class SettingService {
             )
         else { return }
         await UIApplication.shared.open(url)
+    }
+
+    private func setFaceID(isOn: Bool) {
+        defaults.set(isFaceIDOn, forKey: SettingKey.isLockWithFaceID)
+
+        guard isOn else { return }
+
+        let context = LAContext()
+        var error: NSError?
+
+        guard
+            context.canEvaluatePolicy(
+                .deviceOwnerAuthenticationWithBiometrics,
+                error: &error
+            )
+        else {
+            isFaceIDOn = false
+
+            switch (error as? LAError)?.code {
+            case .biometryNotEnrolled:
+                faceIDIssue = .notEnroll
+            case .passcodeNotSet:
+                faceIDIssue = .noPasscode
+            case .biometryNotAvailable where context.biometryType != .none:
+                Task {
+                    await openFaceIDSettings()
+                }
+            default:
+                faceIDIssue = .notSupport
+            }
+
+            return
+        }
+        
+        guard !defaults.bool(forKey: SettingKey.hasRequestedFaceID) else { return }
+
+        Task { @MainActor in
+            defer {
+                defaults.set(true, forKey: SettingKey.hasRequestedFaceID)
+            }
+            do {
+                _ = try await context.evaluatePolicy(
+                    .deviceOwnerAuthenticationWithBiometrics,
+                    localizedReason: "Enable Face ID lock for Plop"
+                )
+            } catch let error as LAError
+                where error.code == .biometryNotAvailable
+            {
+                isFaceIDOn = false
+                faceIDIssue = .denied
+            } catch {
+                isFaceIDOn = false
+            }
+        }
+    }
+
+    @MainActor
+    func openFaceIDSettings() async {
+        pendingSettingsReturn.faceID = true
+        
+        guard
+            let url = URL(
+                string: UIApplication.openSettingsURLString
+            )
+        else { return }
+        await UIApplication.shared.open(url)
+    }
+    
+    func dismissFaceIDIssue() {
+        faceIDIssue = nil
     }
 }

@@ -13,5 +13,6 @@ struct SettingKey {
     static let isDailyCheckinOn = "isDailyCheckinOn"
     static let remindAt = "remindAt"
     static let isLockWithFaceID = "isLockWithFaceID"
+    static let hasRequestedFaceID = "hasRequestedFaceID"
     static let isCloudSync = "isCloudSync"
 }
