@@ -14,10 +14,10 @@ struct CalendarView: View {
     var body: some View {
         NavigationStack {
             CalendarContentView(viewModel: viewModel)
-            
-            .navigationDestination(for: Session.self) { session in
-                FeedbackView(session: session)
-            }
+                .appBackground()
+                .navigationDestination(for: Session.self) { session in
+                    FeedbackView(session: session)
+                }
         }
     }
 }

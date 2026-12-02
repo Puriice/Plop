@@ -13,7 +13,7 @@ struct SettingView: View {
     @Environment(\.scenePhase) private var scenePhase
 
     init(service: SettingService) {
-        viewModel =  SettingViewModel(service: service)
+        viewModel = SettingViewModel(service: service)
     }
 
     var body: some View {
@@ -91,6 +91,7 @@ struct SettingView: View {
             .padding(.bottom, Theme.Spacing.settingsBottom)
             .padding(.horizontal, Theme.Spacing.settingsH)
         }
+        .appBackground()
         .onChange(of: scenePhase) { _, phase in
             if phase == .active {
                 Task {

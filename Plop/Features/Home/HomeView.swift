@@ -117,7 +117,7 @@ struct HomeView: View {
                         .textStyle(.eyebrow)
                         .fixedSize()
                         Text("Plop")
-                            .font(Theme.Fonts.largeTitle)
+                            .font(Theme.Fonts.appTitle)
                             .fixedSize()
                     }
                 }
@@ -131,38 +131,15 @@ struct HomeView: View {
                 }
             }
             .padding(Theme.Spacing.screenH)
-            .containerBackground(Theme.Colors.background, for: .navigation)
+            .appBackground()
         }
     }
 }
 
 #Preview {
-    let container = try! ModelContainer(
-        for: Session.self,
-        configurations: ModelConfiguration(isStoredInMemoryOnly: true)
-    )
-
-    let now = Date.now
-
-    container.mainContext.insert(
-        Session(
-            startedAt: now.addingTimeInterval(-90000),
-            endedAt: now.addingTimeInterval(-89500),
-            bristolType: .SmoothAndSoft
-        )
-    )
-    container.mainContext.insert(
-        Session(
-            startedAt: now.addingTimeInterval(-3600),
-            endedAt: now.addingTimeInterval(-3200),
-            bristolType: .SmoothAndSoft,
-            note: "Coffee this morning"
-        )
-    )
-
     return HomeView()
         .tint(Theme.Colors.mintDeep)
-        .modelContainer(container)
+        .modelContainer(Session.previewContainer())
         .environment(AppRouter(timer: TimerService()))
 }
 

@@ -100,7 +100,7 @@ struct HistoryView: View {
                 }
                 .sharedBackgroundVisibility(.hidden)
             }
-            .containerBackground(Theme.Colors.background, for: .navigation)
+            .appBackground()
             .navigationDestination(for: Session.self) { session in
                 FeedbackView(session: session)
             }
@@ -178,7 +178,6 @@ struct HistoryView: View {
     }
 
     return HistoryView()
-        .background(Theme.Colors.background)
         .tint(Theme.Colors.mintDeep)
         .modelContainer(container)
         .environment(AppRouter(timer: TimerService()))
@@ -186,8 +185,6 @@ struct HistoryView: View {
 
 #Preview("No Session") {
     HistoryView()
-        .background(Theme.Colors.background)
-        .tint(Theme.Colors.mintDeep)
         .tint(Theme.Colors.mintDeep)
         .modelContainer(for: Session.self, inMemory: true)
         .environment(AppRouter(timer: TimerService()))
