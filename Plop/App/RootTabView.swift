@@ -9,23 +9,17 @@ import SwiftUI
 import SwiftData
 
 struct RootTabView: View {
-    @Environment(TimerService.self) private var timer
-    
     var body: some View {
         ProtectedView {
-            ContentView(timer: timer)
+            ContentView()
         }
     }
 }
 
 struct ContentView: View {
-    @State private var router: AppRouter
+    @Environment(AppRouter.self) private var router: AppRouter
     @Environment(TimerService.self) private var timer
     @Environment(SettingService.self) private var settings
-    
-    init(timer: TimerService) {
-        self.router = AppRouter(timer: timer)
-    }
 
     var body: some View {
         @Bindable var router = router
@@ -60,7 +54,6 @@ struct ContentView: View {
             guard timer.isRunning else { return }
             router.isTimerPresented = true
         }
-        .environment(router)
     }
 
 }
@@ -70,6 +63,7 @@ struct ContentView: View {
     RootTabView()
         .environment(timer)
         .environment(SettingService())
+        .environment(AppRouter(timer: timer))
         .modelContainer(Session.previewContainer())
 }
 

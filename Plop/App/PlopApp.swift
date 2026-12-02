@@ -10,6 +10,7 @@ import SwiftData
 
 @main
 struct PlopApp: App {
+    @State private var router: AppRouter
     @State private var settings: SettingService
     @State private var timer: TimerService
     @State private var notifications: NotificationService
@@ -17,10 +18,12 @@ struct PlopApp: App {
     init() {
         let notifications = NotificationService()
         let settings = SettingService(notifications: notifications)
-        
+        let timer = TimerService(settings: settings, notifications: notifications)
+
         self.settings = settings
         self.notifications = notifications
-        timer = TimerService(settings: settings, notifications: notifications)
+        self.timer = timer
+        self.router = AppRouter(timer: timer)
     }
 
     var body: some Scene {
@@ -29,6 +32,7 @@ struct PlopApp: App {
                 .environment(timer)
                 .environment(settings)
                 .environment(notifications)
+                .environment(router)
                 .tint(Theme.Colors.mintDeep)
                 .fontDesign(.rounded)
         }
