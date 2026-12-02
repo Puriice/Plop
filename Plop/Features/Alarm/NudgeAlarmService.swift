@@ -63,7 +63,11 @@ final class NudgeAlarmService: NudgeAlarmManager {
         let id = UUID()
         _ = try await manager.schedule(
             id: id,
-            configuration: .timer(duration: seconds, attributes: attributes)
+            configuration: .timer(
+                duration: seconds,
+                attributes: attributes,
+                stopIntent: OpenNudgeIntent(alarmID: id.uuidString)
+            )
         )
         nudgeID = id
     }
