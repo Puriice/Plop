@@ -193,7 +193,8 @@ final class TimerServiceTests {
 
         let nudge = try #require(alarms.scheduledNudges.first)
         #expect(alarms.scheduledNudges.count == 1)
-        #expect(nudge == 600)
+        #expect(nudge.seconds == 600)
+        #expect(nudge.snoozeDuration == 600)
     }
 
     @Test func start_withNudgeOff_doesNotSchedule() async {
@@ -224,7 +225,7 @@ final class TimerServiceTests {
 
         #expect(alarms.scheduledNudges.count == 2)
         let nudge = try #require(alarms.scheduledNudges.last)
-        #expect(nudge == 480)
+        #expect(nudge.seconds == 480)
     }
 
     @Test func reset_cancelsNudge() {
@@ -234,6 +235,75 @@ final class TimerServiceTests {
         timer.reset()
 
         #expect(alarms.cancelNudgeCount == 1)
+    }
+
+    // MARK: - Snooze
+
+    @Test func applySnooze_movesNudgeOneNudgeDurationAfterSnooze() {
+        let (timer, _) = makeSUT(isNudgeOn: true, nudgeDuration: 10)
+
+        timer.start(at: t0)
+        alarms.snoozedAt = t0 + 600
+        timer.applySnooze()
+
+        #expect(timer.nudgeAt == .seconds(1200))
+        #expect(alarms.snoozedAt == nil)
+    }
+
+    @Test func applySnooze_withoutSnooze_keepsNudgeDuration() {
+        let (timer, _) = makeSUT(isNudgeOn: true, nudgeDuration: 10)
+
+        timer.start(at: t0)
+        timer.applySnooze()
+
+        #expect(timer.nudgeAt == .seconds(600))
+    }
+
+    @Test func applySnooze_whenNotRunning_isIgnored() {
+        let (timer, _) = makeSUT(isNudgeOn: true, nudgeDuration: 10)
+
+        alarms.snoozedAt = t0
+        timer.applySnooze()
+
+        #expect(timer.isRunning == false)
+        #expect(timer.nudgeAt == .seconds(600))
+    }
+
+    @Test func applySnooze_excludesPausedTime() {
+        let (timer, _) = makeSUT(isNudgeOn: true, nudgeDuration: 10)
+
+        timer.start(at: t0)
+        timer.pause(at: t0 + 60)
+        timer.resume(at: t0 + 160)
+        alarms.snoozedAt = t0 + 700
+        timer.applySnooze()
+
+        #expect(timer.nudgeAt == .seconds(1200))
+    }
+
+    @Test func resume_afterSnooze_schedulesRemainingSnooze() async throws {
+        let (timer, _) = makeSUT(isNudgeOn: true, nudgeDuration: 10)
+
+        timer.start(at: t0)
+        alarms.snoozedAt = t0 + 600
+        timer.pause(at: t0 + 900)
+        timer.resume(at: t0 + 1000)
+        await settle()
+
+        let nudge = try #require(alarms.scheduledNudges.last)
+        #expect(nudge.seconds == 300)
+    }
+
+    @Test func snoozedNudgeAt_isRestoredFromDefaults() {
+        let (timer, settings) = makeSUT(isNudgeOn: true, nudgeDuration: 10)
+
+        timer.start(at: t0)
+        alarms.snoozedAt = t0 + 600
+        timer.applySnooze()
+
+        let restored = TimerService(defaults: defaults, settings: settings, alarms: alarms)
+
+        #expect(restored.nudgeAt == .seconds(1200))
     }
 
     @Test func scheduleNudge_whenAlarmsNotAllowed_turnsNudgeOff() async {

@@ -12,6 +12,7 @@ nonisolated struct NudgeAlarmMetadata: AlarmMetadata {}
 @Observable
 final class NudgeAlarmService: NudgeAlarmManager {
     private static let nudgeAlarmIDKey = "alarm.nudge.id"
+    static let snoozedAtKey = "alarm.nudge.snoozedAt"
 
     private let manager: AlarmManager
     private let defaults: UserDefaults
@@ -51,10 +52,21 @@ final class NudgeAlarmService: NudgeAlarmManager {
         manager.authorizationState == .authorized
     }
 
-    func scheduleNudge(in seconds: TimeInterval) async throws {
+    func scheduleNudge(
+        in seconds: TimeInterval,
+        snoozeDuration: TimeInterval
+    ) async throws {
         cancelNudge()
 
-        let alert = AlarmPresentation.Alert(title: "Time to wrap up?")
+        let alert = AlarmPresentation.Alert(
+            title: "Time to wrap up?",
+            secondaryButton: AlarmButton(
+                text: "Snooze",
+                textColor: .white,
+                systemImageName: "zzz"
+            ),
+            secondaryButtonBehavior: .custom
+        )
         let attributes = AlarmAttributes<NudgeAlarmMetadata>(
             presentation: AlarmPresentation(alert: alert),
             tintColor: Theme.Colors.mintDeep
@@ -63,19 +75,31 @@ final class NudgeAlarmService: NudgeAlarmManager {
         let id = UUID()
         _ = try await manager.schedule(
             id: id,
-            configuration: .timer(
-                duration: seconds,
+            configuration: .init(
+                countdownDuration: .init(
+                    preAlert: seconds,
+                    postAlert: snoozeDuration
+                ),
                 attributes: attributes,
-                stopIntent: OpenNudgeIntent(alarmID: id.uuidString)
+                stopIntent: OpenNudgeIntent(alarmID: id.uuidString),
+                secondaryIntent: SnoozeNudgeIntent(alarmID: id.uuidString)
             )
         )
         nudgeID = id
     }
 
     func cancelNudge() {
+        defaults.removeObject(forKey: Self.snoozedAtKey)
+
         guard let nudgeID else { return }
 
         try? manager.cancel(id: nudgeID)
         self.nudgeID = nil
+    }
+
+    func takeSnoozedAt() -> Date? {
+        defer { defaults.removeObject(forKey: Self.snoozedAtKey) }
+
+        return defaults.object(forKey: Self.snoozedAtKey) as? Date
     }
 }

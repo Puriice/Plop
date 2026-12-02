@@ -10,6 +10,12 @@ protocol NudgeAlarmManager {
     func requestAlarmPermissions() async throws
     func isAuthorized() -> Bool
 
-    func scheduleNudge(in seconds: TimeInterval) async throws
+    func scheduleNudge(
+        in seconds: TimeInterval,
+        snoozeDuration: TimeInterval
+    ) async throws
     func cancelNudge()
+
+    /// Returns when the user last snoozed the nudge, then clears it.
+    func takeSnoozedAt() -> Date?
 }

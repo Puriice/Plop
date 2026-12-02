@@ -14,6 +14,7 @@ final class TimerService {
         var startedAt: Date
         var pausedAt: Date?
         var totalPaused: TimeInterval = 0
+        var nudgeAt: TimeInterval?
     }
 
     private var state: State? {
@@ -56,8 +57,12 @@ final class TimerService {
         Duration.seconds(settings.nudgeDuration * 60)
     }
 
+    var nudgeAt: Duration {
+        state?.nudgeAt.map { Duration.seconds($0) } ?? nudgeDuration
+    }
+
     var remainingNudge: Duration {
-        nudgeDuration - Duration.seconds(elapsed())
+        nudgeAt - Duration.seconds(elapsed())
     }
 
     func start(at now: Date = .now) {
@@ -90,7 +95,10 @@ final class TimerService {
 
         Task {
             do {
-                try await alarms.scheduleNudge(in: remaining)
+                try await alarms.scheduleNudge(
+                    in: remaining,
+                    snoozeDuration: nudgeDuration.timeInterval
+                )
             } catch {
                 print("Failed to schedule nudge:", error)
             }
@@ -101,7 +109,19 @@ final class TimerService {
         alarms.cancelNudge()
     }
 
+    /// Moves the nudge to one `nudgeDuration` after the user snoozed.
+    func applySnooze() {
+        guard state != nil, let snoozedAt = alarms.takeSnoozedAt() else {
+            return
+        }
+
+        let snoozedNudgeAt = elapsed(at: snoozedAt) + nudgeDuration.timeInterval
+        state?.nudgeAt = snoozedNudgeAt
+    }
+
     func pause(at now: Date = .now) {
+        applySnooze()
+
         guard var current = state, current.pausedAt == nil else { return }
         cancelNudge()
 

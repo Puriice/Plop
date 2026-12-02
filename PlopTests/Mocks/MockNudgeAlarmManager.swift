@@ -13,8 +13,9 @@ final class MockNudgeAlarmManager: NudgeAlarmManager {
     var isAuthorizedResult = true
     var requestPermissionsError: Error?
     var scheduleNudgeError: Error?
+    var snoozedAt: Date?
 
-    private(set) var scheduledNudges: [TimeInterval] = []
+    private(set) var scheduledNudges: [(seconds: TimeInterval, snoozeDuration: TimeInterval)] = []
     private(set) var cancelNudgeCount = 0
 
     func requestAlarmPermissions() async throws {
@@ -22,10 +23,15 @@ final class MockNudgeAlarmManager: NudgeAlarmManager {
     }
     func isAuthorized() -> Bool { isAuthorizedResult }
 
-    func scheduleNudge(in seconds: TimeInterval) async throws {
+    func scheduleNudge(in seconds: TimeInterval, snoozeDuration: TimeInterval) async throws {
         if let scheduleNudgeError { throw scheduleNudgeError }
-        scheduledNudges.append(seconds)
+        scheduledNudges.append((seconds, snoozeDuration))
     }
 
     func cancelNudge() { cancelNudgeCount += 1 }
+
+    func takeSnoozedAt() -> Date? {
+        defer { snoozedAt = nil }
+        return snoozedAt
+    }
 }

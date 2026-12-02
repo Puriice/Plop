@@ -48,7 +48,8 @@ final class TimerViewModel {
     var progress: Double {
         guard service.isNudgeOn else { return 1 }
         
-        return (service.elapsed() / service.nudgeDuration.timeInterval)
+        // Each snooze lasts one nudgeDuration, so the ring restarts from 0.
+        return 1 - service.remainingNudge / service.nudgeDuration
     }
 
     var pauseButtonText: String {
@@ -75,7 +76,7 @@ final class TimerViewModel {
     }
 
     func calculateRemainingNudge() -> Duration {
-        return service.nudgeDuration - Duration.seconds(service.elapsed())
+        return service.remainingNudge
     }
     
     func resume() {
@@ -92,6 +93,8 @@ final class TimerViewModel {
     }
 
     func tick() {
+        service.applySnooze()
+
         let duration = Duration.seconds(service.elapsed())
 
         clock = duration.formatted(.time(pattern: .minuteSecond))
