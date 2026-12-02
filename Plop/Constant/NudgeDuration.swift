@@ -6,6 +6,6 @@
 //
 
 enum NudgeDuration {
-    static let minimum = 3
+    static let minimum = 1
     static let maximum = 30
 }
