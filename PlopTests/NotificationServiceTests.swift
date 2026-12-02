@@ -67,38 +67,6 @@ struct NotificationServiceTests {
         #expect(await sut.isAuthorized() == expected)
     }
 
-    // MARK: - Nudge
-
-    @Test func scheduleNudge_addsOneShotTimeIntervalRequest() async throws {
-        try await sut.scheduleNudge(in: 120, nudgeDuration: .seconds(600))
-
-        let request = try #require(center.addedRequests.first)
-        let trigger = try #require(request.trigger as? UNTimeIntervalNotificationTrigger)
-
-        #expect(center.addedRequests.count == 1)
-        #expect(request.identifier == "notification.nudge")
-        #expect(request.content.title == "Time to wrap up?")
-        #expect(request.content.body == "You've been in there for 10 minutes. Tap Done when you're ready.")
-        #expect(request.content.interruptionLevel == .active)
-        #expect(trigger.timeInterval == 120)
-        #expect(trigger.repeats == false)
-    }
-
-    @Test func scheduleNudge_whenCenterFails_rethrows() async {
-        struct AddFailed: Error {}
-        center.addError = AddFailed()
-
-        await #expect(throws: AddFailed.self) {
-            try await sut.scheduleNudge(in: 60, nudgeDuration: .seconds(60))
-        }
-    }
-
-    @Test func cancelNudge_removesOnlyNudge() {
-        sut.cancelNudge()
-
-        #expect(center.removedIdentifiers == ["notification.nudge"])
-    }
-
     // MARK: - Reminder
 
     @Test func scheduleReminder_addsDailyRepeatingCalendarRequest() async throws {
@@ -133,15 +101,5 @@ struct NotificationServiceTests {
         sut.cancelReminder()
 
         #expect(center.removedIdentifiers == ["notification.remindAt"])
-    }
-
-    // MARK: - Identifiers
-
-    @Test func nudgeAndReminder_useDistinctIdentifiers() async throws {
-        try await sut.scheduleNudge(in: 60, nudgeDuration: .seconds(60))
-        try await sut.scheduleReminder(remindAt: .now)
-
-        let ids = center.addedRequests.map(\.identifier)
-        #expect(Set(ids).count == 2)
     }
 }

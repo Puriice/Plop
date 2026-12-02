@@ -15,6 +15,7 @@ final class SettingServiceTests {
     private let suiteName = "SettingServiceTests.\(UUID().uuidString)"
     private let defaults: UserDefaults
     private let notifications = MockNotificationManager()
+    private let alarms = MockNudgeAlarmManager()
 
     init() {
         defaults = UserDefaults(suiteName: suiteName)!
@@ -28,7 +29,7 @@ final class SettingServiceTests {
         for (key, value) in values {
             defaults.set(value, forKey: key)
         }
-        return SettingService(defaults: defaults, notifications: notifications)
+        return SettingService(defaults: defaults, notifications: notifications, alarms: alarms)
     }
 
     /// Lets the `Task`s spawned by the service run.
@@ -81,7 +82,7 @@ final class SettingServiceTests {
         #expect(remindAt.minute == 30)
     }
 
-    @Test func init_whenNotAuthorized_turnsNotificationSettingsOff() async {
+    @Test func init_whenNotificationsNotAuthorized_turnsCheckinOffOnly() async {
         notifications.isAuthorizedResult = false
         let settings = makeSUT([
             SettingKey.isNudgeOn: true,
@@ -90,10 +91,23 @@ final class SettingServiceTests {
 
         await settle()
 
-        #expect(settings.isNudgeOn == false)
+        #expect(settings.isNudgeOn)
         #expect(settings.isDailyCheckin == false)
-        #expect(defaults.bool(forKey: SettingKey.isNudgeOn) == false)
         #expect(defaults.bool(forKey: SettingKey.isDailyCheckinOn) == false)
+    }
+
+    @Test func init_whenAlarmsNotAuthorized_turnsNudgeOffOnly() async {
+        alarms.isAuthorizedResult = false
+        let settings = makeSUT([
+            SettingKey.isNudgeOn: true,
+            SettingKey.isDailyCheckinOn: true,
+        ])
+
+        await settle()
+
+        #expect(settings.isNudgeOn == false)
+        #expect(settings.isDailyCheckin)
+        #expect(defaults.bool(forKey: SettingKey.isNudgeOn) == false)
     }
 
     @Test func init_whenAuthorized_keepsNotificationSettingsOn() async {
@@ -147,7 +161,7 @@ final class SettingServiceTests {
     }
 
     @Test func nudgeOn_whenPermissionRejected_turnsOff() async {
-        notifications.requestPermissionsError = NotificationError.permissionReject
+        alarms.requestPermissionsError = NotificationError.permissionReject
         let settings = makeSUT()
 
         settings.isNudgeOn = true

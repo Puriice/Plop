@@ -7,7 +7,6 @@
 
 import Foundation
 import Testing
-import UserNotifications
 @testable import Plop
 
 @MainActor
@@ -15,6 +14,7 @@ final class TimerServiceTests {
     private let suiteName = "TimerServiceTests.\(UUID().uuidString)"
     private let defaults: UserDefaults
     private let notifications = MockNotificationManager()
+    private let alarms = MockNudgeAlarmManager()
     private let t0 = Date(timeIntervalSinceReferenceDate: 0)
 
     init() {
@@ -29,8 +29,8 @@ final class TimerServiceTests {
         defaults.set(isNudgeOn, forKey: SettingKey.isNudgeOn)
         defaults.set(nudgeDuration, forKey: SettingKey.nudgeDuration)
 
-        let settings = SettingService(defaults: defaults, notifications: notifications)
-        let timer = TimerService(defaults: defaults, settings: settings, notifications: notifications)
+        let settings = SettingService(defaults: defaults, notifications: notifications, alarms: alarms)
+        let timer = TimerService(defaults: defaults, settings: settings, alarms: alarms)
         return (timer, settings)
     }
 
@@ -158,7 +158,7 @@ final class TimerServiceTests {
         timer.start(at: t0)
         timer.pause(at: t0 + 30)
 
-        let restored = TimerService(defaults: defaults, settings: settings, notifications: notifications)
+        let restored = TimerService(defaults: defaults, settings: settings, alarms: alarms)
 
         #expect(restored.isRunning)
         #expect(restored.isPaused)
@@ -171,7 +171,7 @@ final class TimerServiceTests {
         timer.start(at: t0)
         timer.reset()
 
-        let restored = TimerService(defaults: defaults, settings: settings, notifications: notifications)
+        let restored = TimerService(defaults: defaults, settings: settings, alarms: alarms)
 
         #expect(restored.isRunning == false)
         #expect(defaults.data(forKey: "timer.state") == nil)
@@ -191,10 +191,9 @@ final class TimerServiceTests {
         timer.start(at: t0)
         await settle()
 
-        let nudge = try #require(notifications.scheduledNudges.first)
-        #expect(notifications.scheduledNudges.count == 1)
-        #expect(nudge.seconds == 600)
-        #expect(nudge.nudgeDuration == .seconds(600))
+        let nudge = try #require(alarms.scheduledNudges.first)
+        #expect(alarms.scheduledNudges.count == 1)
+        #expect(nudge == 600)
     }
 
     @Test func start_withNudgeOff_doesNotSchedule() async {
@@ -203,7 +202,7 @@ final class TimerServiceTests {
         timer.start(at: t0)
         await settle()
 
-        #expect(notifications.scheduledNudges.isEmpty)
+        #expect(alarms.scheduledNudges.isEmpty)
     }
 
     @Test func pause_cancelsNudge() {
@@ -212,7 +211,7 @@ final class TimerServiceTests {
         timer.start(at: t0)
         timer.pause(at: t0 + 60)
 
-        #expect(notifications.cancelNudgeCount == 1)
+        #expect(alarms.cancelNudgeCount == 1)
     }
 
     @Test func resume_schedulesRemainingNudge() async throws {
@@ -223,9 +222,9 @@ final class TimerServiceTests {
         timer.resume(at: t0 + 200)
         await settle()
 
-        #expect(notifications.scheduledNudges.count == 2)
-        let nudge = try #require(notifications.scheduledNudges.last)
-        #expect(nudge.seconds == 480)
+        #expect(alarms.scheduledNudges.count == 2)
+        let nudge = try #require(alarms.scheduledNudges.last)
+        #expect(nudge == 480)
     }
 
     @Test func reset_cancelsNudge() {
@@ -234,15 +233,17 @@ final class TimerServiceTests {
         timer.start(at: t0)
         timer.reset()
 
-        #expect(notifications.cancelNudgeCount == 1)
+        #expect(alarms.cancelNudgeCount == 1)
     }
 
-    @Test func scheduleNudge_whenNotificationsNotAllowed_turnsNudgeOff() async {
+    @Test func scheduleNudge_whenAlarmsNotAllowed_turnsNudgeOff() async {
         let (timer, settings) = makeSUT(isNudgeOn: true)
-        notifications.scheduleNudgeError = UNError(.notificationsNotAllowed)
+        alarms.isAuthorizedResult = false
 
         timer.start(at: t0)
         await settle()
+
+        #expect(alarms.scheduledNudges.isEmpty)
 
         #expect(settings.isNudgeOn == false)
         #expect(defaults.bool(forKey: SettingKey.isNudgeOn) == false)
@@ -251,7 +252,7 @@ final class TimerServiceTests {
     @Test func scheduleNudge_whenOtherError_keepsNudgeOn() async {
         struct Failure: Error {}
         let (timer, settings) = makeSUT(isNudgeOn: true)
-        notifications.scheduleNudgeError = Failure()
+        alarms.scheduleNudgeError = Failure()
 
         timer.start(at: t0)
         await settle()

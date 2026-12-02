@@ -2,8 +2,10 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
+	<key>NSAlarmKitUsageDescription</key>
+	<string>Plop uses an alarm to nudge you when a session runs longer than your nudge duration.</string>
 	<key>NSUserNotificationsUsageDescription</key>
-	<string>Plop sends you gentle nudges during a session and an optional daily check-in reminder. Notifications are created on your device, and nothing is sent anywhere else.</string>
+	<string>Plop sends you an optional daily check-in reminder. Notifications are created on your device, and nothing is sent anywhere else.</string>
 	<key>UIBackgroundModes</key>
 	<array/>
 </dict>

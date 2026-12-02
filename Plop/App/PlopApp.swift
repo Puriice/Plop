@@ -17,8 +17,9 @@ struct PlopApp: App {
     
     init() {
         let notifications = NotificationService()
-        let settings = SettingService(notifications: notifications)
-        let timer = TimerService(settings: settings, notifications: notifications)
+        let alarms = NudgeAlarmService()
+        let settings = SettingService(notifications: notifications, alarms: alarms)
+        let timer = TimerService(settings: settings, alarms: alarms)
 
         self.settings = settings
         self.notifications = notifications

@@ -11,12 +11,9 @@ import UIKit
 
 @Observable
 final class SettingService {
-    private enum RequestSource {
-        case nudge, checkin
-    }
-
     private let defaults: UserDefaults
     private let notifications: NotificationManager
+    private let alarms: NudgeAlarmManager
 
     private var pendingSettingsReturn:
         (nudge: Bool, checkin: Bool, faceID: Bool) = (
@@ -78,10 +75,12 @@ final class SettingService {
 
     init(
         defaults: UserDefaults = .standard,
-        notifications: NotificationManager = NotificationService()
+        notifications: NotificationManager = NotificationService(),
+        alarms: NudgeAlarmManager = NudgeAlarmService()
     ) {
         self.defaults = defaults
         self.notifications = notifications
+        self.alarms = alarms
 
         nudgeDuration =
             defaults.object(forKey: SettingKey.nudgeDuration) as? Int ?? 10
@@ -106,12 +105,12 @@ final class SettingService {
             ) ?? .now
 
         Task {
-            guard await !notifications.isAuthorized() else { return }
-
-            if isNudgeOn {
+            if isNudgeOn, !alarms.isAuthorized() {
                 isNudgeOn = false
                 defaults.set(false, forKey: SettingKey.isNudgeOn)
             }
+
+            guard await !notifications.isAuthorized() else { return }
 
             if isDailyCheckin {
                 isDailyCheckin = false
@@ -134,10 +133,13 @@ final class SettingService {
         guard pendingSettingsReturn.nudge || pendingSettingsReturn.checkin
         else { return }
 
-        guard await notifications.isAuthorized() else { return }
+        if pendingSettingsReturn.nudge, alarms.isAuthorized() {
+            isNudgeOn = true
+        }
 
-        if pendingSettingsReturn.nudge { isNudgeOn = true }
-        if pendingSettingsReturn.checkin { isDailyCheckin = true }
+        if pendingSettingsReturn.checkin, await notifications.isAuthorized() {
+            isDailyCheckin = true
+        }
     }
 
     func refreshFaceIDSettings() {
@@ -152,22 +154,33 @@ final class SettingService {
         }
     }
 
-    private func requestNotification(from: RequestSource) async -> Bool {
+    private func requestNotification() async -> Bool {
         do {
             try await notifications.requestNotificationPermissions()
             return true
         } catch NotificationError.permissionReject {
             return false
         } catch NotificationError.permissionDenied {
-            switch from {
-            case .nudge:
-                pendingSettingsReturn.nudge = true
-            case .checkin:
-                pendingSettingsReturn.checkin = true
-            }
+            pendingSettingsReturn.checkin = true
 
-            await openNotificationSettings()
+            await openSettings(UIApplication.openNotificationSettingsURLString)
             return await notifications.isAuthorized()
+        } catch {
+            return false
+        }
+    }
+
+    private func requestAlarm() async -> Bool {
+        do {
+            try await alarms.requestAlarmPermissions()
+            return true
+        } catch NotificationError.permissionReject {
+            return false
+        } catch NotificationError.permissionDenied {
+            pendingSettingsReturn.nudge = true
+
+            await openSettings(UIApplication.openSettingsURLString)
+            return alarms.isAuthorized()
         } catch {
             return false
         }
@@ -179,7 +192,7 @@ final class SettingService {
         guard isOn else { return }
 
         Task {
-            let isOn = await requestNotification(from: .nudge)
+            let isOn = await requestAlarm()
 
             guard !isOn else { return }
 
@@ -214,7 +227,7 @@ final class SettingService {
         }
 
         Task {
-            let grant = await requestNotification(from: .checkin)
+            let grant = await requestNotification()
 
             if grant {
                 guard isDailyCheckin else { return }
@@ -240,12 +253,8 @@ final class SettingService {
     }
 
     @MainActor
-    private func openNotificationSettings() async {
-        guard
-            let url = URL(
-                string: UIApplication.openNotificationSettingsURLString
-            )
-        else { return }
+    private func openSettings(_ urlString: String) async {
+        guard let url = URL(string: urlString) else { return }
         await UIApplication.shared.open(url)
     }
 

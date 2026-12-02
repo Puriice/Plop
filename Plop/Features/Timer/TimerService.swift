@@ -7,7 +7,6 @@
 
 import Foundation
 import SwiftData
-import UserNotifications
 
 @Observable
 final class TimerService {
@@ -23,18 +22,18 @@ final class TimerService {
 
     private let defaults: UserDefaults
     private let settings: SettingService
-    private let notifications: NotificationManager
+    private let alarms: NudgeAlarmManager
     private static let storageKey = "timer.state"
 
     init(
         defaults: UserDefaults = .standard,
         settings: SettingService = SettingService(),
-        notifications: NotificationManager = NotificationService()
+        alarms: NudgeAlarmManager = NudgeAlarmService()
     ) {
         self.defaults = defaults
         self.settings = settings
         self.state = Self.load(from: defaults)
-        self.notifications = notifications
+        self.alarms = alarms
     }
 
     var isNudgeOn: Bool {
@@ -84,16 +83,14 @@ final class TimerService {
 
         guard remaining > 0 else { return }
 
+        guard alarms.isAuthorized() else {
+            settings.isNudgeOn = false
+            return
+        }
+
         Task {
             do {
-                try await notifications.scheduleNudge(
-                    in: remaining,
-                    nudgeDuration: nudgeDuration
-                )
-            } catch let error as UNError
-                where error.code == .notificationsNotAllowed
-            {
-                settings.isNudgeOn = false
+                try await alarms.scheduleNudge(in: remaining)
             } catch {
                 print("Failed to schedule nudge:", error)
             }
@@ -101,7 +98,7 @@ final class TimerService {
     }
 
     func cancelNudge() {
-        notifications.cancelNudge()
+        alarms.cancelNudge()
     }
 
     func pause(at now: Date = .now) {
