@@ -116,7 +116,9 @@ struct TimerView: View {
 }
 
 #Preview {
-    let previewDefaults = UserDefaults.preview([SettingKey.nudgeDuration: 10])
+    let previewDefaults = UserDefaults.preview([
+        SettingKey.isNudgeOn: true, SettingKey.nudgeDuration: 10,
+    ])
     let settings = SettingService(defaults: previewDefaults)
 
     let timer = TimerService(defaults: previewDefaults, settings: settings)
