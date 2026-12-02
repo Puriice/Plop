@@ -51,3 +51,21 @@ struct PlopButtonStyle: ButtonStyle {
 extension ButtonStyle where Self == PlopButtonStyle {
     static func plop(_ kind: PlopButtonStyle.Kind) -> PlopButtonStyle { .init(kind: kind) }
 }
+
+struct PlopLinkButtonStyle: ButtonStyle {
+    @Environment(\.isEnabled) private var isEnabled
+
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .font(Theme.Fonts.passcodeLink)
+            .foregroundStyle(configuration.isPressed ? Theme.Colors.mintPressed : Theme.Colors.mintDeep)
+            .frame(minHeight: Theme.Size.buttonHeight)  // same 60pt height as filled buttons
+            .contentShape(Rectangle())
+            .opacity(isEnabled ? 1 : 0.45)
+            .animation(.easeOut(duration: 0.15), value: configuration.isPressed)
+    }
+}
+
+extension ButtonStyle where Self == PlopLinkButtonStyle {
+    static var plopLink: PlopLinkButtonStyle { .init() }
+}
