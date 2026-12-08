@@ -49,9 +49,9 @@ struct ContentView: View {
                     }
             }
         }
-        .fullScreenCover(item: $router.newSessionForm) { form in
+        .fullScreenCover(item: $router.editing) { session in
             NavigationStack {
-                FeedbackView(initDate: form.date, back: router.closeForm)
+                FeedbackView(session: session, back: router.closeEditForm)
             }
         }
         .task {

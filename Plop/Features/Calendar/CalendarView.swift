@@ -71,7 +71,10 @@ private struct CalendarContentView: View {
                 .padding(.horizontal, Theme.Spacing.screenH)
             VStack(spacing: Theme.Spacing.logSection) {
                 VStack(spacing: Theme.Spacing.group) {
-                    SegmentedPicker(options: Options.allCases, selection: $viewModel.filteredBy)
+                    SegmentedPicker(
+                        options: Options.allCases,
+                        selection: $viewModel.filteredBy
+                    )
                     CalendarPicker(
                         viewModel: viewModel,
                         sessions: sessions,
@@ -99,19 +102,28 @@ private struct CalendarContentView: View {
                                         VStack(spacing: Theme.Spacing.tight) {
                                             if viewModel.filteredBy != .Day {
                                                 HStack {
-                                                    Text(viewModel.dayTitle(group.day))
-                                                        .textStyle(.rowTitle)
+                                                    Text(
+                                                        viewModel.dayTitle(
+                                                            group.day
+                                                        )
+                                                    )
+                                                    .textStyle(.rowTitle)
                                                     Spacer()
                                                     Text(
                                                         "^[\(group.sessions.count) visit](inflect: true)"
                                                     )
-                                                    .font(Theme.Fonts.insightTitle)
+                                                    .font(
+                                                        Theme.Fonts.insightTitle
+                                                    )
                                                     .foregroundStyle(
-                                                        Theme.Colors.textSecondary
+                                                        Theme.Colors
+                                                            .textSecondary
                                                     )
                                                 }
                                             }
-                                            SessionList(sessions: group.sessions)
+                                            SessionList(
+                                                sessions: group.sessions
+                                            )
                                         }
                                     }
                                 }
@@ -133,8 +145,16 @@ private struct CalendarContentView: View {
                             )
                             Spacer()
                             Button("Add Session", systemImage: "plus") {
-                                router.openInsertForm(
-                                    date: selectedDate.settingSecondsOfDay(Date.now.secondsOfDay)
+                                let date = selectedDate.settingSecondsOfDay(
+                                    Date.now.secondsOfDay
+                                )
+
+                                router.openEditForm(
+                                    session: Session(
+                                        startedAt: date,
+                                        endedAt: date.addingTimeInterval(30),
+                                        draft: true
+                                    )
                                 )
                             }
                             .font(Theme.Fonts.seeAll)
@@ -150,16 +170,21 @@ private struct CalendarContentView: View {
         }
         .padding(.top, Theme.Spacing.screenTop)
     }
+
 }
 
 private struct SessionList: View {
+    @Environment(AppRouter.self) private var router
+
     let sessions: [Session]
 
     var body: some View {
         VStack(spacing: 0) {
             ForEach(sessions, id: \.id) {
                 session in
-                NavigationLink(value: session) {
+                Button {
+                    router.openEditForm(session: session)
+                } label: {
                     HStack {
                         SessionCard(session: session)
                         Image(
@@ -175,6 +200,7 @@ private struct SessionList: View {
                     .padding(.vertical)
                     .padding(.leading)
                 }
+                .buttonStyle(.plain)
                 if session.id
                     != sessions.last?.id
                 {

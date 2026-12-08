@@ -22,8 +22,8 @@ struct FeedbackView: View {
     @State private var editingMode: EditingMode = .startedAt
     var back: () -> Void = {}
 
-    init(session: Session? = nil, initDate: Date = .now, back: @escaping () -> Void = {}) {
-        self.viewModel = FeedbackViewModel(session: session, initDate: initDate)
+    init(session: Session, back: @escaping () -> Void = {}) {
+        self.viewModel = FeedbackViewModel(session)
         self.back = back
     }
 

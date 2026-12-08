@@ -7,11 +7,6 @@
 import Foundation
 import Observation
 
-struct NewSessionForm: Identifiable {
-    let id = UUID()
-    let date: Date
-}
-
 enum AppTab: Hashable {
     case home, calendar, stats
 }
@@ -23,10 +18,10 @@ final class AppRouter {
     var selectedTab: AppTab = .home
     var isTimerPresented = false
     var isSettingsPresented = false
-    var newSessionForm: NewSessionForm?
     
     
     var draft: Session? = nil
+    var editing: Session? = nil
     
     init(timer: TimerService) {
         self.timer = timer
@@ -59,12 +54,12 @@ final class AppRouter {
         isSettingsPresented = false
     }
     
-    func openInsertForm(date: Date) {
-        newSessionForm = NewSessionForm(date: date)
+    func openEditForm(session: Session) {
+        editing = session
     }
     
-    func closeForm() {
+    func closeEditForm() {
         selectedTab = .calendar
-        newSessionForm = nil
+        editing = nil
     }
 }

@@ -49,9 +49,7 @@ final class FeedbackViewModel {
     
     var note: String
     
-    init(session initial: Session?, initDate: Date = .now) {
-        let session = initial ?? Session(startedAt: initDate, endedAt: initDate.addingTimeInterval(10), draft: true)
-        
+    init(_ session: Session) {
         self.session = session
         self.feel = session.feel
         self.type = session.bristolType
