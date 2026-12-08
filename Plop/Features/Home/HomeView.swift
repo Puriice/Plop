@@ -78,7 +78,7 @@ struct HomeView: View {
                     Text("Recent").textStyle(.section)
                     Spacer()
                     Button("See all") {
-                        router.selectedTab = AppTab.history
+                        router.selectedTab = AppTab.calendar
                     }
                     .font(Theme.Fonts.seeAll)
                     .foregroundStyle(Theme.Colors.mintDeep)

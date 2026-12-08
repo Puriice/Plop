@@ -35,9 +35,6 @@ struct ContentView: View {
             CalendarView().tabItem {
                 Label(Tabs.calendarString, systemImage: Tabs.calendarIcon)
             }.tag(AppTab.calendar)
-            HistoryView().tabItem {
-                Label(Tabs.historyString, systemImage: Tabs.historyIcon)
-            }.tag(AppTab.history)
         }
         .fullScreenCover(isPresented: $router.isSettingsPresented) {
             NavigationStack {

@@ -13,7 +13,7 @@ struct NewSessionForm: Identifiable {
 }
 
 enum AppTab: Hashable {
-    case home, calendar, history, stats
+    case home, calendar, stats
 }
 
 @Observable
