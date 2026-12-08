@@ -10,6 +10,6 @@ protocol NotificationManager {
     func requestNotificationPermissions() async throws
     func isAuthorized() async -> Bool
     
-    func scheduleReminder(remindAt: Date) async throws
+    func scheduleReminder(remindAt: Date, skipToday: Bool) async throws
     func cancelReminder()
 }

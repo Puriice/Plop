@@ -73,6 +73,8 @@ final class SettingService {
 
     private(set) var faceIDIssue: FaceIDIssue?
 
+    private var hasLoggedToday = false
+
     init(
         defaults: UserDefaults = .standard,
         notifications: NotificationManager = NotificationService(),
@@ -203,7 +205,10 @@ final class SettingService {
     func scheduleReminder() {
         Task {
             do {
-                try await notifications.scheduleReminder(remindAt: remindAt)
+                try await notifications.scheduleReminder(
+                    remindAt: remindAt,
+                    skipToday: hasLoggedToday
+                )
             } catch let error as UNError
                 where error.code == .notificationsNotAllowed
             {
@@ -216,6 +221,14 @@ final class SettingService {
 
     func cancelReminder() {
         notifications.cancelReminder()
+    }
+
+    /// Skips today's reminder once a session is logged, and brings it back on later days.
+    func refreshReminder(hasLoggedToday: Bool) {
+        self.hasLoggedToday = hasLoggedToday
+
+        guard isDailyCheckin else { return }
+        scheduleReminder()
     }
 
     func setDailyLoginStatus(isOn: Bool) {

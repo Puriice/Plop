@@ -15,6 +15,7 @@ struct FeedbackView: View {
     
     @Environment(\.modelContext) private var context
     @Environment(\.dismiss) private var dismiss
+    @Environment(SettingService.self) private var settings
 
     @State private var viewModel: FeedbackViewModel
     @State private var isPresent: Bool = false
@@ -150,6 +151,9 @@ struct FeedbackView: View {
                 } else {
                     dismiss()
                 }
+                settings.refreshReminder(
+                    hasLoggedToday: Session.hasLogged(in: context)
+                )
                 back()
             }.buttonStyle(.plop(.mint))
         }
@@ -264,6 +268,7 @@ struct FeedbackView: View {
         )
     }
     .environment(AppRouter(timer: TimerService()))
+    .environment(SettingService())
 }
 
 #Preview("Draft") {
@@ -280,5 +285,6 @@ struct FeedbackView: View {
     }
     .modelContainer(Session.previewContainer())
     .environment(AppRouter(timer: TimerService()))
+    .environment(SettingService())
 
 }

@@ -20,6 +20,8 @@ struct ContentView: View {
     @Environment(AppRouter.self) private var router: AppRouter
     @Environment(TimerService.self) private var timer
     @Environment(SettingService.self) private var settings
+    @Environment(\.modelContext) private var context
+    @Environment(\.scenePhase) private var scenePhase
 
     var body: some View {
         @Bindable var router = router
@@ -58,6 +60,12 @@ struct ContentView: View {
         .task {
             guard timer.isRunning else { return }
             router.isTimerPresented = true
+        }
+        .onChange(of: scenePhase, initial: true) { _, phase in
+            guard phase == .active else { return }
+            settings.refreshReminder(
+                hasLoggedToday: Session.hasLogged(in: context)
+            )
         }
     }
 

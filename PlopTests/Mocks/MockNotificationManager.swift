@@ -15,6 +15,7 @@ final class MockNotificationManager: NotificationManager {
     var scheduleReminderError: Error?
 
     private(set) var scheduledReminders: [Date] = []
+    private(set) var scheduledSkipToday: [Bool] = []
     private(set) var cancelReminderCount = 0
 
     func requestNotificationPermissions() async throws {
@@ -22,9 +23,10 @@ final class MockNotificationManager: NotificationManager {
     }
     func isAuthorized() async -> Bool { isAuthorizedResult }
 
-    func scheduleReminder(remindAt: Date) async throws {
+    func scheduleReminder(remindAt: Date, skipToday: Bool) async throws {
         if let scheduleReminderError { throw scheduleReminderError }
         scheduledReminders.append(remindAt)
+        scheduledSkipToday.append(skipToday)
     }
 
     func cancelReminder() { cancelReminderCount += 1 }

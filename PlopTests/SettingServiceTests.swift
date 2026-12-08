@@ -259,6 +259,44 @@ final class SettingServiceTests {
         #expect(settings.isDailyCheckin)
     }
 
+    @Test func refreshReminder_whenLoggedToday_skipsToday() async throws {
+        let settings = makeSUT([SettingKey.isDailyCheckinOn: true])
+
+        settings.refreshReminder(hasLoggedToday: true)
+        await settle()
+
+        #expect(try #require(notifications.scheduledSkipToday.last))
+    }
+
+    @Test func refreshReminder_afterNewDay_restoresToday() async throws {
+        let settings = makeSUT([SettingKey.isDailyCheckinOn: true])
+
+        settings.refreshReminder(hasLoggedToday: true)
+        settings.refreshReminder(hasLoggedToday: false)
+        await settle()
+
+        #expect(try #require(notifications.scheduledSkipToday.last) == false)
+    }
+
+    @Test func refreshReminder_whenCheckinOff_doesNotSchedule() async {
+        let settings = makeSUT()
+
+        settings.refreshReminder(hasLoggedToday: true)
+        await settle()
+
+        #expect(notifications.scheduledReminders.isEmpty)
+    }
+
+    @Test func remindAt_whenLoggedToday_keepsSkippingToday() async throws {
+        let settings = makeSUT([SettingKey.isDailyCheckinOn: true])
+        settings.refreshReminder(hasLoggedToday: true)
+
+        settings.remindAt = time(hour: 6, minute: 0)
+        await settle()
+
+        #expect(try #require(notifications.scheduledSkipToday.last))
+    }
+
     // MARK: - Refresh
 
     @Test func refreshNotificationSettings_withoutPendingReturn_changesNothing() async {

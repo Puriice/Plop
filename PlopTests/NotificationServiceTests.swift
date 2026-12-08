@@ -69,23 +69,48 @@ struct NotificationServiceTests {
 
     // MARK: - Reminder
 
-    @Test func scheduleReminder_addsDailyRepeatingCalendarRequest() async throws {
+    @Test func scheduleReminder_addsWeeklyRepeatingRequestForEveryWeekday() async throws {
         let date = try #require(Calendar.current.date(from: DateComponents(year: 2026, month: 11, day: 29, hour: 8, minute: 30)))
 
-        try await sut.scheduleReminder(remindAt: date)
+        try await sut.scheduleReminder(remindAt: date, skipToday: false)
 
-        let request = try #require(center.addedRequests.first)
-        let trigger = try #require(request.trigger as? UNCalendarNotificationTrigger)
+        let triggers = try center.addedRequests.map {
+            try #require($0.trigger as? UNCalendarNotificationTrigger)
+        }
 
-        #expect(center.addedRequests.count == 1)
-        #expect(request.identifier == "notification.remindAt")
-        #expect(request.content.title == "Quick check-in")
-        #expect(request.content.body == "Nothing recorded today. That's fine, just checking.")
-        #expect(request.content.interruptionLevel == .passive)
-        #expect(trigger.dateComponents.hour == 8)
-        #expect(trigger.dateComponents.minute == 30)
-        #expect(trigger.dateComponents.day == nil)
-        #expect(trigger.repeats)
+        #expect(center.addedRequests.count == 7)
+        #expect(center.addedRequests.map(\.identifier) == (1...7).map { "notification.remindAt.weekday.\($0)" })
+        #expect(triggers.map(\.dateComponents.weekday) == (1...7).map { $0 })
+        for request in center.addedRequests {
+            #expect(request.content.title == "Quick check-in")
+            #expect(request.content.body == "Nothing recorded today. That's fine, just checking.")
+            #expect(request.content.interruptionLevel == .passive)
+        }
+        for trigger in triggers {
+            #expect(trigger.dateComponents.hour == 8)
+            #expect(trigger.dateComponents.minute == 30)
+            #expect(trigger.dateComponents.day == nil)
+            #expect(trigger.repeats)
+        }
+    }
+
+    @Test func scheduleReminder_whenSkipToday_leavesOutTodaysWeekday() async throws {
+        let today = Calendar.current.component(.weekday, from: .now)
+
+        try await sut.scheduleReminder(remindAt: .now, skipToday: true)
+
+        let weekdays = center.addedRequests.compactMap {
+            ($0.trigger as? UNCalendarNotificationTrigger)?.dateComponents.weekday
+        }
+        #expect(weekdays.count == 6)
+        #expect(!weekdays.contains(today))
+    }
+
+    @Test func scheduleReminder_cancelsExistingRemindersFirst() async throws {
+        try await sut.scheduleReminder(remindAt: .now, skipToday: false)
+
+        #expect(center.removedIdentifiers.contains("notification.remindAt"))
+        #expect(center.removedIdentifiers.count == 8)
     }
 
     @Test func scheduleReminder_whenCenterFails_rethrows() async {
@@ -93,13 +118,13 @@ struct NotificationServiceTests {
         center.addError = AddFailed()
 
         await #expect(throws: AddFailed.self) {
-            try await sut.scheduleReminder(remindAt: .now)
+            try await sut.scheduleReminder(remindAt: .now, skipToday: false)
         }
     }
 
-    @Test func cancelReminder_removesOnlyReminder() {
+    @Test func cancelReminder_removesWeekdayAndLegacyReminders() {
         sut.cancelReminder()
 
-        #expect(center.removedIdentifiers == ["notification.remindAt"])
+        #expect(center.removedIdentifiers == (1...7).map { "notification.remindAt.weekday.\($0)" } + ["notification.remindAt"])
     }
 }
