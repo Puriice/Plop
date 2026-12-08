@@ -12,16 +12,19 @@ struct CalendarItem: View {
     private var date: Date = .now
     private var onClick: () -> Void
     private var isSelected: Bool = false
+    private var isInSelection: Bool = false
 
     init(
         frequency: SessionFrequency = .None,
         date: Date = .now,
         isSelected: Bool = false,
+        isInSelection: Bool = false,
         onClick: @escaping () -> Void
     ) {
         self.frequency = frequency
         self.date = date
         self.isSelected = isSelected
+        self.isInSelection = isInSelection
         self.onClick = onClick
     }
 
@@ -40,7 +43,10 @@ struct CalendarItem: View {
             .aspectRatio(1, contentMode: .fit)
             .overlay(
                 RoundedRectangle(cornerRadius: Theme.Radius.dayCell)
-                    .stroke(Theme.Colors.mintDeep, lineWidth: isSelected ? 2 : 0)
+                    .stroke(
+                        isSelected ? Theme.Colors.mintDeep : Theme.Colors.mintDeep.opacity(0.35),
+                        lineWidth: isSelected ? Theme.Size.daySelectedBorder : isInSelection ? 1 : 0
+                    )
             )
         }
         .disabled(isDisabled)
@@ -67,6 +73,13 @@ struct CalendarItem: View {
     }
     .padding()
 }
+#Preview("In selection") {
+    CalendarItem(frequency: .Low, isInSelection: true) {
+
+    }
+    .padding()
+}
+
 #Preview("High") {
     CalendarItem(frequency: .High) {
 

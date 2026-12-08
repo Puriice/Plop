@@ -84,6 +84,8 @@ struct CalendarPicker: View {
                         frequency: frequency,
                         date: day,
                         isSelected: viewModel.isInSelection(day)
+                            && Calendar.current.isDate(day, inSameDayAs: selectedDate),
+                        isInSelection: viewModel.isInSelection(day)
                     ) {
                         selectedDate = day
                     }
