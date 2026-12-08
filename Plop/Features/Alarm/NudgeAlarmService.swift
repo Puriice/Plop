@@ -12,6 +12,13 @@ nonisolated struct NudgeAlarmMetadata: AlarmMetadata {}
 @Observable
 final class NudgeAlarmService: NudgeAlarmManager {
     private static let nudgeAlarmIDKey = "alarm.nudge.id"
+    private static let title: [LocalizedStringResource] = [
+        "Time to wrap up?",
+        "Still going?",
+        "%@ in",
+        "Gentle nudge"
+    ]
+    
     static let snoozedAtKey = "alarm.nudge.snoozedAt"
 
     private let manager: AlarmManager
@@ -59,7 +66,7 @@ final class NudgeAlarmService: NudgeAlarmManager {
         cancelNudge()
 
         let alert = AlarmPresentation.Alert(
-            title: "Time to wrap up?",
+            title: NudgeAlarmService.title.randomElement()!,
             secondaryButton: AlarmButton(
                 text: "Snooze",
                 textColor: .white,
