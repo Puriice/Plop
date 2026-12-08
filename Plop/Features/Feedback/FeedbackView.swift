@@ -9,13 +9,15 @@ import SwiftData
 import SwiftUI
 
 struct FeedbackView: View {
-    @State private var viewModel: FeedbackViewModel
     @Environment(\.modelContext) private var context
-    @Environment(AppRouter.self) private var router
     @Environment(\.dismiss) private var dismiss
 
-    init(session: Session) {
+    @State private var viewModel: FeedbackViewModel
+    var back: () -> Void = {}
+
+    init(session: Session?, back: @escaping () -> Void = {}) {
         self.viewModel = FeedbackViewModel(session: session)
+        self.back = back
     }
 
     var body: some View {
@@ -130,10 +132,10 @@ struct FeedbackView: View {
                 viewModel.save()
                 if viewModel.draft {
                     viewModel.insert(context: context)
-                    router.home()
                 } else {
                     dismiss()
                 }
+                back()
             }.buttonStyle(.plop(.mint))
         }
         .appBackground()

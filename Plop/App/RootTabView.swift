@@ -46,7 +46,9 @@ struct ContentView: View {
             NavigationStack {
                 TimerView(timer: timer, router: router)
                     .navigationDestination(item: $router.draft) { draft in
-                        FeedbackView(session: draft)
+                        FeedbackView(session: draft) {
+                            router.home()
+                        }
                     }
             }
         }
