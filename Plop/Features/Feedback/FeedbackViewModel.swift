@@ -21,14 +21,26 @@ final class FeedbackViewModel {
     }
     
     var duration: String {
-        Duration.seconds(session.duration).formatted(.units(
+        Duration.seconds(calculateDuration()).formatted(.units(
             allowed: [.hours, .minutes, .seconds],
             width: .narrow
         ))
     }
     
+    var startedAt: Date {
+        didSet { pauseDuration = min(pauseDuration, maxPauseDuration) }
+    }
+    var endedAt: Date {
+        didSet { pauseDuration = min(pauseDuration, maxPauseDuration) }
+    }
+    var pauseDuration: TimeInterval
+
+    var maxPauseDuration: TimeInterval {
+        max(0, endedAt.timeIntervalSince(startedAt))
+    }
+
     var timeline: String {
-        "\(session.startedAt.formatted(.dateTime.hour().minute())) to \(session.endedAt.formatted(.dateTime.hour().minute()))"
+        "\(formatDate(startedAt)) to \(formatDate(endedAt))"
     }
     
     var bristolType: String {
@@ -44,6 +56,44 @@ final class FeedbackViewModel {
         self.feel = session.feel
         self.type = session.bristolType
         self.note = session.note
+        self.startedAt = session.startedAt
+        self.endedAt = session.endedAt
+        self.pauseDuration = session.pauseDuration
+    }
+    
+    func calculateDuration() -> TimeInterval {
+        let total = endedAt.timeIntervalSince(startedAt) - pauseDuration
+        
+        return max(0, total)
+    }
+
+    var endsNextDay: Bool {
+        !Calendar.current.isDate(endedAt, inSameDayAs: startedAt)
+    }
+
+    /// Sets the start to the last occurrence of the time before `endedAt`.
+    func setStartTime(_ secondsOfDay: TimeInterval) {
+        var start = endedAt.settingSecondsOfDay(secondsOfDay)
+        if start > endedAt {
+            start = Calendar.current.date(byAdding: .day, value: -1, to: start) ?? start
+        }
+        startedAt = start
+    }
+
+    /// The end as seconds from the start of `startedAt`'s day, so times after midnight continue past 24:00.
+    var endSecondsOfDay: TimeInterval {
+        get { startedAt.secondsOfDay + endedAt.timeIntervalSince(startedAt) }
+        set { endedAt = startedAt.addingTimeInterval(newValue - startedAt.secondsOfDay) }
+    }
+
+    /// From `startedAt` up to one second before the same time on the next day.
+    var endSecondsRange: ClosedRange<TimeInterval> {
+        let start = startedAt.secondsOfDay
+        return start...(start + 24 * 3600 - 1)
+    }
+
+    func formatDate(_ date: Date) -> String {
+        return date.formatted(.dateTime.hour().minute())
     }
     
     func isSelect(_ feel: Feel) -> Bool {
@@ -66,6 +116,9 @@ final class FeedbackViewModel {
         session.bristolType = type
         session.feel = feel
         session.note = note
+        session.startedAt = startedAt
+        session.endedAt = endedAt
+        session.pauseDuration = pauseDuration
     }
     
     func insert(context: ModelContext) {

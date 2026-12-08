@@ -9,10 +9,16 @@ import SwiftData
 import SwiftUI
 
 struct FeedbackView: View {
+    private enum EditingMode {
+        case startedAt, endedAt, duration
+    }
+    
     @Environment(\.modelContext) private var context
     @Environment(\.dismiss) private var dismiss
 
     @State private var viewModel: FeedbackViewModel
+    @State private var isPresent: Bool = false
+    @State private var editingMode: EditingMode = .startedAt
     var back: () -> Void = {}
 
     init(session: Session?, back: @escaping () -> Void = {}) {
@@ -29,6 +35,15 @@ struct FeedbackView: View {
                     .textStyle(.groupHeader)
                 Text(viewModel.duration)
                     .textStyle(.durationHero)
+                    .overlay(alignment: .bottomTrailing) {
+                        Button("Edit", systemImage: "pencil") {
+                            isPresent = true
+                        }
+                        .labelStyle(.iconOnly)
+                        .buttonStyle(.plain)
+                        .alignmentGuide(.trailing) { d in d[.leading] - 8 }
+                        .alignmentGuide(.bottom) { d in d[.bottom] + 12 }
+                    }
                 Text(viewModel.timeline)
                     .textStyle(.rowMeta)
             }
@@ -163,6 +178,77 @@ struct FeedbackView: View {
         .navigationBarBackButtonHidden(true)
         .padding(.horizontal, Theme.Spacing.screenH)
         .padding(.top, Theme.Spacing.screenTop)
+        .sheet(isPresented: $isPresent) {
+            let seconds = switch editingMode {
+            case .startedAt:
+                Binding(get: { viewModel.startedAt.secondsOfDay }, set: viewModel.setStartTime)
+            case .endedAt:
+                $viewModel.endSecondsOfDay
+            case .duration:
+                $viewModel.pauseDuration
+            }
+            VStack {
+                HStack(spacing: Theme.Spacing.group) {
+                    VStack(alignment: .leading, spacing: Theme.Spacing.tight) {
+                        Text("Started at")
+                        Chip(
+                            viewModel.formatDate(viewModel.startedAt),
+                            isSelected: editingMode == .startedAt
+                        ) {
+                            editingMode = .startedAt
+                        }
+                    }
+                    VStack(alignment: .leading, spacing: Theme.Spacing.tight) {
+                        HStack(spacing: Theme.Spacing.tight) {
+                            Text("Ended at")
+                                .fixedSize()
+                            if viewModel.endsNextDay {
+                                Text("+1 day")
+                                    .textStyle(.rowMeta)
+                                    .fixedSize()
+                            }
+                        }
+                        Chip(
+                            viewModel.formatDate(viewModel.endedAt),
+                            isSelected: editingMode == .endedAt
+                        ) {
+                            editingMode = .endedAt
+                        }
+                    }
+                    VStack(alignment: .leading, spacing: Theme.Spacing.tight) {
+                        Text("Paused (s)")
+                        Chip(
+                            Duration.seconds(viewModel.pauseDuration).formatted(.time(pattern: .hourMinuteSecond)),
+                            isSelected: editingMode == .duration
+                        ) {
+                            editingMode = .duration
+                        }
+                    }
+                }
+                .presentationDetents([.medium])
+                
+                DurationPicker(
+                    duration: seconds,
+                    range: pickerRange,
+                    wrapsHours: editingMode != .duration
+                )
+                    .animation(.default, value: editingMode)
+            }
+            .padding(.horizontal, Theme.Spacing.screenH)
+            .padding(.top, Theme.Spacing.sheetTop)
+            .padding(.bottom, Theme.Spacing.sheetBottom)
+        }
+    }
+
+    private var pickerRange: ClosedRange<TimeInterval> {
+        switch editingMode {
+        case .startedAt:
+            return DurationPicker.fullDay
+        case .endedAt:
+            return viewModel.endSecondsRange
+        case .duration:
+            return 0...viewModel.maxPauseDuration
+        }
     }
 }
 
