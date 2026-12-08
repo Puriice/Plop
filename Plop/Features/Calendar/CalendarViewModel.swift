@@ -12,7 +12,7 @@ import SwiftData
 final class CalendarViewModel {
     private(set) var monthIndex: Int = 0 
     
-    var filteredBy: Options = .Week
+    var filteredBy: Options = .Day
     var selectedDate: Date = .now
 
     var currentMonth: Date {
