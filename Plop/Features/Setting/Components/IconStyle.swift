@@ -20,7 +20,7 @@ enum IconStyle {
     
     func foreground() -> Color {
         return switch self {
-        case .primary: Theme.Colors.textPrimary
+        case .primary: Theme.Colors.textSecondary
         case .green: Theme.Colors.mintDeep
         case .yellow: Theme.Colors.highlightIcon
         case .none: Color.clear
