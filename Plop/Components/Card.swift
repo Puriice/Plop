@@ -30,12 +30,13 @@ struct Card: View {
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding()
+        .padding(.horizontal, Theme.Spacing.rowH)
+        .padding(.vertical, Theme.Spacing.rowV)
         .background(Theme.Colors.surface)
         .clipShape(.rect(cornerRadius: Theme.Radius.card))
         .overlay(
             RoundedRectangle(cornerRadius: Theme.Radius.card)
-                .stroke(Theme.Colors.border, lineWidth: 2)
+                .stroke(Theme.Colors.border, lineWidth: 1)
         )
     }
 }
