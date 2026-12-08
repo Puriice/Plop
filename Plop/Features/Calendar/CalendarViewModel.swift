@@ -12,6 +12,7 @@ import SwiftData
 final class CalendarViewModel {
     private(set) var monthIndex: Int = 0 
     
+    var filteredBy: Options = .Week
     var selectedDate: Date = .now
 
     var currentMonth: Date {
@@ -98,10 +99,6 @@ final class CalendarViewModel {
         }
     }
     
-    func isThe(_ date: Date = .now, sameDayAs: Date) -> Bool {
-        return Calendar.current.isDate(date, inSameDayAs: sameDayAs)
-    }
-    
     func average(_ sessions: [Session]) -> String {
         guard !sessions.isEmpty else { return "0:00" }
         
@@ -121,9 +118,46 @@ final class CalendarViewModel {
         return formatted
     }
     
-    func filterByDate(_ sessions: [Session], filterBy date: Date = .now) -> [Session] {
-        guard !sessions.isEmpty else { return [] }
-        
-        return sessions.filter { isThe($0.startedAt, sameDayAs: date)}
+    /// The range the session list shows around `selectedDate`. `nil` means every session.
+    var selectedInterval: DateInterval? {
+        let component: Calendar.Component? = switch filteredBy {
+        case .Day: .day
+        case .Week: .weekOfYear
+        case .Month: .month
+        case .All: nil
+        }
+
+        guard let component else { return nil }
+
+        return Calendar.current.dateInterval(of: component, for: selectedDate)
+    }
+
+    var selectionTitle: String {
+        switch filteredBy {
+        case .Day:
+            return dayTitle(selectedDate)
+        case .Week:
+            guard let interval = selectedInterval else { return "" }
+
+            let lastDay = Calendar.current.date(byAdding: .day, value: -1, to: interval.end) ?? interval.end
+            let style = Date.FormatStyle().day().month(.abbreviated)
+            return "\(interval.start.formatted(style)) – \(lastDay.formatted(style))"
+        case .Month:
+            return selectedDate.formatted(.dateTime.month(.wide).year())
+        case .All:
+            return "All sessions"
+        }
+    }
+
+    func isInSelection(_ day: Date) -> Bool {
+        guard let selectedInterval else { return false }
+
+        return day >= selectedInterval.start && day < selectedInterval.end
+    }
+
+    func groupedByDay(_ sessions: [Session]) -> [(day: Date, sessions: [Session])] {
+        return groupByDay(sessions)
+            .map { (day: $0.key, sessions: $0.value.sorted { $0.startedAt > $1.startedAt }) }
+            .sorted { $0.day > $1.day }
     }
 }

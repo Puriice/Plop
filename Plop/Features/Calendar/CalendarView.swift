@@ -24,6 +24,7 @@ struct CalendarView: View {
 
 private struct CalendarContentView: View {
     @Query private var sessions: [Session]
+    @Query private var selectedSessions: [Session]
     @Environment(AppRouter.self) private var router
 
     private var viewModel: CalendarViewModel
@@ -32,6 +33,10 @@ private struct CalendarContentView: View {
         let monthInterval = viewModel.monthInterval
         let start = monthInterval?.start ?? .distantPast
         let end = monthInterval?.end ?? .distantFuture
+
+        let selectedInterval = viewModel.selectedInterval
+        let selectedStart = selectedInterval?.start ?? .distantPast
+        let selectedEnd = selectedInterval?.end ?? .distantFuture
 
         self.viewModel = viewModel
         self._sessions = Query(
@@ -42,16 +47,22 @@ private struct CalendarContentView: View {
             },
             sort: \.startedAt
         )
+        self._selectedSessions = Query(
+            filter: #Predicate {
+                !$0.draft
+                    && $0.startedAt >= selectedStart
+                    && $0.startedAt < selectedEnd
+            },
+            sort: \.startedAt,
+            order: .reverse
+        )
     }
 
     var body: some View {
         @Bindable var viewModel = viewModel
 
         let selectedDate = viewModel.selectedDate
-        let selectedDateSessions = viewModel.filterByDate(
-            sessions,
-            filterBy: selectedDate
-        )
+        let groups = viewModel.groupedByDay(selectedSessions)
 
         VStack(alignment: .leading) {
             Text("Calendar")
@@ -59,16 +70,19 @@ private struct CalendarContentView: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(.horizontal, Theme.Spacing.screenH)
             VStack(spacing: Theme.Spacing.logSection) {
-                CalendarPicker(
-                    viewModel: viewModel,
-                    sessions: sessions,
-                    selectedDate: $viewModel.selectedDate
-                )
+                VStack(spacing: Theme.Spacing.group) {
+                    SegmentedPicker(options: Options.allCases, selection: $viewModel.filteredBy)
+                    CalendarPicker(
+                        viewModel: viewModel,
+                        sessions: sessions,
+                        selectedDate: $viewModel.selectedDate
+                    )
+                }
                 .padding(.horizontal, Theme.Spacing.screenH)
                 ScrollView {
                     Section {
                         Group {
-                            if selectedDateSessions.isEmpty {
+                            if groups.isEmpty {
                                 ContentUnavailableView {
                                     Label(
                                         "No record found",
@@ -80,61 +94,38 @@ private struct CalendarContentView: View {
                                     )
                                 }
                             } else {
-                                VStack(spacing: 0) {
-                                    ForEach(selectedDateSessions, id: \.id) {
-                                        session in
-                                        NavigationLink(value: session) {
-                                            HStack {
-                                                SessionCard(session: session)
-                                                Image(
-                                                    systemName: "chevron.right"
-                                                )
-                                                .font(
-                                                    .footnote.weight(.semibold)
-                                                )
-                                                .foregroundStyle(
-                                                    Theme.Colors.textSecondary
-                                                )
+                                LazyVStack(spacing: Theme.Spacing.listSection) {
+                                    ForEach(groups, id: \.day) { group in
+                                        VStack(spacing: Theme.Spacing.tight) {
+                                            if viewModel.filteredBy != .Day {
+                                                HStack {
+                                                    Text(viewModel.dayTitle(group.day))
+                                                        .textStyle(.rowTitle)
+                                                    Spacer()
+                                                    Text(
+                                                        "^[\(group.sessions.count) visit](inflect: true)"
+                                                    )
+                                                    .font(Theme.Fonts.insightTitle)
+                                                    .foregroundStyle(
+                                                        Theme.Colors.textSecondary
+                                                    )
+                                                }
                                             }
-                                            .padding(.vertical)
-                                            .padding(.leading)
-                                        }
-                                        if session.id
-                                            != selectedDateSessions.last?.id
-                                        {
-                                            Divider()
-                                                .frame(height: 2)
-                                                .overlay(
-                                                    Theme.Colors.border
-                                                )
+                                            SessionList(sessions: group.sessions)
                                         }
                                     }
                                 }
-                                .padding(.trailing)
-                                .background(Theme.Colors.surface)
-                                .overlay(
-                                    RoundedRectangle(
-                                        cornerRadius: Theme.Radius.card
-                                    )
-                                    .stroke(
-                                        Theme.Colors.border,
-                                        lineWidth: 4
-                                    )
-                                )
-                                .clipShape(
-                                    .rect(cornerRadius: Theme.Radius.card)
-                                )
                             }
                         }
                         .padding(.horizontal, Theme.Spacing.screenH)
-                        .id(selectedDateSessions.first)
+                        .id(selectedSessions.first)
                         .transition(.slide)
                     } header: {
                         HStack {
-                            Text(viewModel.dayTitle(selectedDate))
+                            Text(viewModel.selectionTitle)
                                 .textStyle(.groupHeader)
                             Text(
-                                "^[\(selectedDateSessions.count) visit](inflect: true)"
+                                "^[\(selectedSessions.count) visit](inflect: true)"
                             )
                             .font(Theme.Fonts.insightTitle)
                             .foregroundStyle(
@@ -154,9 +145,61 @@ private struct CalendarContentView: View {
                     }
                 }
                 .animation(.snappy, value: selectedDate)
+                .animation(.snappy, value: viewModel.filteredBy)
             }
         }
         .padding(.top, Theme.Spacing.screenTop)
+    }
+}
+
+private struct SessionList: View {
+    let sessions: [Session]
+
+    var body: some View {
+        VStack(spacing: 0) {
+            ForEach(sessions, id: \.id) {
+                session in
+                NavigationLink(value: session) {
+                    HStack {
+                        SessionCard(session: session)
+                        Image(
+                            systemName: "chevron.right"
+                        )
+                        .font(
+                            .footnote.weight(.semibold)
+                        )
+                        .foregroundStyle(
+                            Theme.Colors.textSecondary
+                        )
+                    }
+                    .padding(.vertical)
+                    .padding(.leading)
+                }
+                if session.id
+                    != sessions.last?.id
+                {
+                    Divider()
+                        .frame(height: 2)
+                        .overlay(
+                            Theme.Colors.border
+                        )
+                }
+            }
+        }
+        .padding(.trailing)
+        .background(Theme.Colors.surface)
+        .overlay(
+            RoundedRectangle(
+                cornerRadius: Theme.Radius.card
+            )
+            .stroke(
+                Theme.Colors.border,
+                lineWidth: 4
+            )
+        )
+        .clipShape(
+            .rect(cornerRadius: Theme.Radius.card)
+        )
     }
 }
 

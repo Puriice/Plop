@@ -83,10 +83,7 @@ struct CalendarPicker: View {
                     CalendarItem(
                         frequency: frequency,
                         date: day,
-                        isSelected: viewModel.isThe(
-                            day,
-                            sameDayAs: selectedDate
-                        )
+                        isSelected: viewModel.isInSelection(day)
                     ) {
                         selectedDate = day
                     }
