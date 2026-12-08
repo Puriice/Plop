@@ -71,12 +71,12 @@ final class FeedbackViewModel {
         !Calendar.current.isDate(endedAt, inSameDayAs: startedAt)
     }
 
-    /// Sets the start to the last occurrence of the time before `endedAt`.
+    /// Keeps the start on its own day and moves the end with it, preserving the session length.
     func setStartTime(_ secondsOfDay: TimeInterval) {
-        var start = endedAt.settingSecondsOfDay(secondsOfDay)
-        if start > endedAt {
-            start = Calendar.current.date(byAdding: .day, value: -1, to: start) ?? start
-        }
+        let length = endedAt.timeIntervalSince(startedAt)
+        let start = startedAt.settingSecondsOfDay(secondsOfDay)
+        // End first, so the pause clamp in didSet never sees a shorter session.
+        endedAt = start.addingTimeInterval(length)
         startedAt = start
     }
 
