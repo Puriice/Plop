@@ -24,6 +24,7 @@ struct CalendarView: View {
 
 private struct CalendarContentView: View {
     @Query private var sessions: [Session]
+    @Environment(AppRouter.self) private var router
 
     private var viewModel: CalendarViewModel
 
@@ -45,11 +46,13 @@ private struct CalendarContentView: View {
 
     var body: some View {
         @Bindable var viewModel = viewModel
-        
+
         let selectedDate = viewModel.selectedDate
-        let selectedDateSessions = viewModel.filterByDate(sessions, filterBy: selectedDate)
-        
-        
+        let selectedDateSessions = viewModel.filterByDate(
+            sessions,
+            filterBy: selectedDate
+        )
+
         VStack(alignment: .leading) {
             Text("Calendar")
                 .textStyle(.largeTitle)
@@ -67,21 +70,31 @@ private struct CalendarContentView: View {
                         Group {
                             if selectedDateSessions.isEmpty {
                                 ContentUnavailableView {
-                                    Label("No record found", systemImage: "magnifyingglass")
+                                    Label(
+                                        "No record found",
+                                        systemImage: "magnifyingglass"
+                                    )
                                 } description: {
-                                    Text("The recorded session will appear here")
+                                    Text(
+                                        "The recorded session will appear here"
+                                    )
                                 }
                             } else {
                                 VStack(spacing: 0) {
-                                    ForEach(selectedDateSessions, id: \.id) { session in
+                                    ForEach(selectedDateSessions, id: \.id) {
+                                        session in
                                         NavigationLink(value: session) {
                                             HStack {
                                                 SessionCard(session: session)
-                                                Image(systemName: "chevron.right")
-                                                    .font(.footnote.weight(.semibold))
-                                                    .foregroundStyle(
-                                                        Theme.Colors.textSecondary
-                                                    )
+                                                Image(
+                                                    systemName: "chevron.right"
+                                                )
+                                                .font(
+                                                    .footnote.weight(.semibold)
+                                                )
+                                                .foregroundStyle(
+                                                    Theme.Colors.textSecondary
+                                                )
                                             }
                                             .padding(.vertical)
                                             .padding(.leading)
@@ -120,12 +133,22 @@ private struct CalendarContentView: View {
                         HStack {
                             Text(viewModel.dayTitle(selectedDate))
                                 .textStyle(.groupHeader)
+                            Text(
+                                "^[\(selectedDateSessions.count) visit](inflect: true)"
+                            )
+                            .font(Theme.Fonts.insightTitle)
+                            .foregroundStyle(
+                                Theme.Colors.textSecondary
+                            )
                             Spacer()
-                            Text("^[\(selectedDateSessions.count) visit](inflect: true)")
-                                .font(Theme.Fonts.insightTitle)
-                                .foregroundStyle(
-                                    Theme.Colors.textSecondary
+                            Button("Add Session", systemImage: "plus") {
+                                router.openInsertForm(
+                                    date: selectedDate.settingSecondsOfDay(Date.now.secondsOfDay)
                                 )
+                            }
+                            .font(Theme.Fonts.seeAll)
+                            .foregroundStyle(Theme.Colors.mintDeep)
+                            .buttonStyle(.plain)
                         }
                         .padding(.horizontal, Theme.Spacing.screenH)
                     }

@@ -46,10 +46,13 @@ struct ContentView: View {
             NavigationStack {
                 TimerView(timer: timer, router: router)
                     .navigationDestination(item: $router.draft) { draft in
-                        FeedbackView(session: draft) {
-                            router.home()
-                        }
+                        FeedbackView(session: draft, back: router.home)
                     }
+            }
+        }
+        .fullScreenCover(item: $router.newSessionForm) { form in
+            NavigationStack {
+                FeedbackView(initDate: form.date, back: router.closeForm)
             }
         }
         .task {
