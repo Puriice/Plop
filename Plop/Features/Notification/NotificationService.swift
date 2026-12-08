@@ -11,7 +11,7 @@ import UserNotifications
 final class NotificationService: NotificationManager {
     /// Used by the single daily repeating reminder before per-weekday reminders.
     private static let legacyRemindAtNotificationID = "notification.remindAt"
-    private static let messages: [(title: String, body: String)] = [
+    static let messages: [(title: String, body: String)] = [
         (title: "Daily check-in", body: "Nothing logged today yet. Add a visit if you missed one."),
         (title: "Quick check-in", body: "Did you forget to log one today? It only takes a few seconds."),
         (title: "Your day in Plop", body: "No visits logged today. Tap to add one."),

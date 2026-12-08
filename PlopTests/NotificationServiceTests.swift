@@ -82,8 +82,9 @@ struct NotificationServiceTests {
         #expect(center.addedRequests.map(\.identifier) == (1...7).map { "notification.remindAt.weekday.\($0)" })
         #expect(triggers.map(\.dateComponents.weekday) == (1...7).map { $0 })
         for request in center.addedRequests {
-            #expect(request.content.title == "Quick check-in")
-            #expect(request.content.body == "Nothing recorded today. That's fine, just checking.")
+            #expect(NotificationService.messages.contains {
+                $0.title == request.content.title && $0.body == request.content.body
+            })
             #expect(request.content.interruptionLevel == .passive)
         }
         for trigger in triggers {
