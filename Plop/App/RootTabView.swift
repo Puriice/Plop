@@ -35,6 +35,9 @@ struct ContentView: View {
             CalendarView().tabItem {
                 Label(Tabs.calendarString, systemImage: Tabs.calendarIcon)
             }.tag(AppTab.calendar)
+            StatsView().tabItem {
+                Label(Tabs.statsString, systemImage: Tabs.statsIcon)
+            }.tag(AppTab.stats)
         }
         .fullScreenCover(isPresented: $router.isSettingsPresented) {
             NavigationStack {

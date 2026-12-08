@@ -315,6 +315,7 @@ enum PlopTextStyle {
     case listHeader, settingTitle, settingValue, stepperValue, footerTitle
     case monthTitle, monthSummary, calendarDay, calendarToday, legend, durationPill
     case lockWordmark, lockTitle, lockSubtitle, passcodeLink, lockFooter
+    case insightTitle, insightBody
 
     var font: Font {
         switch self {
@@ -351,6 +352,8 @@ enum PlopTextStyle {
         case .lockSubtitle: Theme.Fonts.lockSubtitle
         case .passcodeLink: Theme.Fonts.passcodeLink
         case .lockFooter: Theme.Fonts.lockFooter
+        case .insightTitle: Theme.Fonts.insightTitle
+        case .insightBody: Theme.Fonts.insightBody
         }
     }
 
@@ -362,6 +365,8 @@ enum PlopTextStyle {
             Theme.Colors.textSecondary
         case .chartValue, .link, .passcodeLink:
             Theme.Colors.mintDeep
+        case .insightTitle, .insightBody:
+            Theme.Colors.highlightText
         case .calendarToday:
             Theme.Colors.textOnMintDeep
         default:
