@@ -82,6 +82,7 @@ final class StatsViewModel {
     }
 
     func averageTime(_ sessions: [Session]) -> Duration {
+        guard !sessions.isEmpty else { return Duration.seconds(0) }
         return Duration.seconds(
             sessions.reduce(0.0) { $0 + $1.duration } / Double(sessions.count)
         )
