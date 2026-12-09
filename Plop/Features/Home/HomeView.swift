@@ -13,6 +13,7 @@ struct HomeView: View {
         [Session]
     @Environment(AppRouter.self) private var router
     @State private var viewModel = HomeViewModel()
+    @State private var startCount = 0
 
     var body: some View {
         let today = viewModel.filterToday(sessions)
@@ -41,6 +42,7 @@ struct HomeView: View {
                                 + Theme.Size.haloInner
                             )
                         Button{
+                            startCount += 1
                             router.startSession()
                         }  label: {
                             ZStack {
@@ -57,6 +59,10 @@ struct HomeView: View {
                             }
                         }
                         .tint(Theme.Colors.textOnAccent)
+                        .hapticFeedback(
+                            .impact(weight: .medium),
+                            trigger: startCount
+                        )
                     }
                     Text("Tap to start the clock").textStyle(.rowMeta)
                 }
@@ -141,6 +147,7 @@ struct HomeView: View {
         .tint(Theme.Colors.mintDeep)
         .modelContainer(Session.previewContainer())
         .environment(AppRouter(timer: TimerService()))
+        .environment(SettingService(defaults: .preview())) 
 }
 
 #Preview("No Session") {
@@ -148,4 +155,5 @@ struct HomeView: View {
         .tint(Theme.Colors.mintDeep)
         .modelContainer(for: Session.self, inMemory: true)
         .environment(AppRouter(timer: TimerService()))
+        .environment(SettingService(defaults: .preview())) 
 }

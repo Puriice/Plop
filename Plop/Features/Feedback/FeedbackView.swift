@@ -20,6 +20,7 @@ struct FeedbackView: View {
     @State private var viewModel: FeedbackViewModel
     @State private var isPresent: Bool = false
     @State private var editingMode: EditingMode = .startedAt
+    @State private var saveCount = 0
     var back: () -> Void = {}
 
     init(session: Session, back: @escaping () -> Void = {}) {
@@ -143,8 +144,11 @@ struct FeedbackView: View {
             .scrollContentBackground(.hidden)
             .scrollDismissesKeyboard(.immediately)
             .contentMargins(0)
+            .hapticFeedback(.selection, trigger: viewModel.feel)
+            .hapticFeedback(.selection, trigger: viewModel.type)
             Spacer()
             Button("Save session", role: .confirm) {
+                saveCount += 1
                 viewModel.save()
                 if viewModel.draft {
                     viewModel.insert(context: context)
@@ -155,7 +159,9 @@ struct FeedbackView: View {
                     hasLoggedToday: Session.hasLogged(in: context)
                 )
                 back()
-            }.buttonStyle(.plop(.mint))
+            }
+            .buttonStyle(.plop(.mint))
+            .hapticFeedback(.success, trigger: saveCount)
         }
         .appBackground()
         .navigationTitle("Feedback")

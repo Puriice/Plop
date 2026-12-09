@@ -12,8 +12,8 @@ import SwiftData
 final class FeedbackViewModel {
     
     private var session: Session
-    private var feel: Feel
-    private var type: Bristol
+    private(set) var feel: Feel
+    private(set) var type: Bristol
     
     
     var draft: Bool {

@@ -12,6 +12,7 @@ struct TimerView: View {
     @State private var viewModel: TimerViewModel
     @State private var progress: Double = 0.5
     @State private var router: AppRouter
+    @State private var doneCount = 0
     @Environment(SettingService.self) private var settings: SettingService
 
     init(timer: TimerService, router: AppRouter) {
@@ -80,9 +81,13 @@ struct TimerView: View {
                     viewModel.togglePause()
                 }
                 .buttonStyle(.plop(.outline))
+                .hapticFeedback(.impact, trigger: viewModel.isReady)
                 Button("Done") {
+                    doneCount += 1
                     viewModel.done()
-                }.buttonStyle(.plop(.highlight))
+                }
+                .buttonStyle(.plop(.highlight))
+                .hapticFeedback(.success, trigger: doneCount)
             }
         }
         .padding(.horizontal, Theme.Spacing.screenH)
