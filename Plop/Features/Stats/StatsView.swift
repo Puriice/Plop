@@ -166,7 +166,7 @@ struct StatsView: View {
                     }
                     GridRow {
                         Color.clear.fixedSize()
-                        Text("Most of your visit this week landed between \(from) and \(to)")
+                        Text("Most of your visits this week landed between \(from) and \(to)")
                             .textStyle(.insightBody)
                     }
                 }
