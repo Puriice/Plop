@@ -7,16 +7,16 @@ A small, private iOS app for timing and logging bathroom visits.
   <img src="docs/timer.png" alt="Timer" width="160">
   <img src="docs/checkin.png" alt="Check-in" width="160">
   <img src="docs/calendar.png" alt="Calendar" width="160">
-  <img src="docs/history.png" alt="History" width="160">
+  <img src="docs/stats.png" alt="Stats" width="160">
 </p>
 
 ## Features
 
 - **One-tap timer**: start a session from the home screen, with pause/resume and a Lock Screen timer.
-- **Quick check-in**: after each session, record how it went (Easy / Okay / Tough), the Bristol stool type and an optional note.
-- **Calendar**: see visits per day at a glance, shaded by how many there were.
-- **History**: browse past sessions grouped by day, with counts and average duration.
-- **Gentle nudges**: an optional reminder if a session runs long (3–30 minutes).
+- **Quick check-in**: after each session, record how it went (Easy / Okay / Tough), the Bristol stool type and an optional note. You can also adjust the start, end and paused time.
+- **Calendar**: see visits per day at a glance, shaded by how many there were. Filter by day, week, month or all time, and add or edit sessions for any day.
+- **Stats**: a weekly chart of time per day, plus visits, average and longest time, your usual time and a routine insight.
+- **Gentle nudges**: an optional alarm if a session runs long (1–30 minutes), with snooze.
 - **Daily check-in reminder**: an optional notification at a time you pick.
 - **Haptics and Face ID lock** settings.
 
@@ -42,6 +42,6 @@ Plop/
 ├── Constant/     # Tab names, setting keys, nudge limits
 ├── Design/       # Theme (colors, spacing, fonts) and button styles
 ├── Extensions/   # Helpers and preview data
-├── Features/     # Home, Timer, Feedback, Calendar, History, Setting, Notification
+├── Features/     # Home, Timer, Feedback, Calendar, Stats, Setting, Alarm, Notification, FaceID
 └── Models/       # Session (SwiftData), Bristol, Feel
 ```
