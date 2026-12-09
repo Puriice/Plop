@@ -3,11 +3,12 @@
 A small, private iOS app for timing and logging bathroom visits.
 
 <p align="center">
-  <img src="docs/home.png" alt="Home" width="160">
-  <img src="docs/timer.png" alt="Timer" width="160">
-  <img src="docs/checkin.png" alt="Check-in" width="160">
-  <img src="docs/calendar.png" alt="Calendar" width="160">
-  <img src="docs/stats.png" alt="Stats" width="160">
+  <img src="docs/home.png" alt="Home" width="130">
+  <img src="docs/timer.png" alt="Timer" width="130">
+  <img src="docs/checkin.png" alt="Check-in" width="130">
+  <img src="docs/calendar.png" alt="Calendar" width="130">
+  <img src="docs/stats.png" alt="Stats" width="130">
+  <img src="docs/faceid.png" alt="Face ID lock" width="130">
 </p>
 
 ## Features
